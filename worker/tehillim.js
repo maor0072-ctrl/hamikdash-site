@@ -979,6 +979,15 @@ export default {
       if (url.pathname.startsWith("/api/")) {
         return handleApi(request, url, env, origin);
       }
+      // ה-service worker של תהילים ישראל חייב לבוא מאותו מקור כמו הדף, ולכן תת-הדומיין
+      // מגיש את הקובץ של האתר הראשי בכתובת משלו (קריאה בלי רשת, 30.11.2026).
+      if (url.pathname === "/tehillim-sw.js") {
+        const r = await fetch(SITE + "/tehillim-sw.js", { cf: { cacheTtl: 60, cacheEverything: true } });
+        if (!r.ok) return new Response("not found", { status: 404 });
+        return new Response(await r.text(), {
+          headers: { "content-type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" },
+        });
+      }
       if (url.pathname.startsWith("/m/")) {
         return servePage("/tehillim/manage.html");
       }

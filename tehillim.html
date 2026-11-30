@@ -955,7 +955,9 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
       else alert("לא הצלחנו לפתוח את הקריאה הכללית כרגע. נסו שוב בעוד רגע.");
     }).catch(function () {
       btn.style.opacity = "";
-      alert("לא הצלחנו לפתוח את הקריאה הכללית כרגע. נסו שוב בעוד רגע.");
+      // בלי רשת: ספר התהילים כולו שמור בטלפון - קוראים ממנו (30.11.2026)
+      if (navigator.onLine === false || (navigator.serviceWorker && navigator.serviceWorker.controller)) location.href = "/tehillim/offline.html";
+      else alert("לא הצלחנו לפתוח את הקריאה הכללית כרגע. נסו שוב בעוד רגע.");
     });
   });
 

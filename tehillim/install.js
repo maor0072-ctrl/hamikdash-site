@@ -4,7 +4,7 @@
  * הקובץ לבדו:
  *   - רושם את ה-service worker (/tehillim-sw.js, scope "/tehillim").
  *   - תופס את beforeinstallprompt באנדרואיד ושומר אותו לכפתור התקנה אמיתי.
- *   - באפליקציה המותקנת מבקש מה-service worker לחמם את כל טקסטי הפרקים לקריאה בלי רשת.
+ *   - מבקש מה-service worker לחמם את כל טקסטי הפרקים לקריאה בלי רשת (כל מבקר, מ-30.11.2026).
  * הוא אינו מציג דבר מעצמו. הדף מחליט מתי (המפרט: מיד אחרי שמירת הרשימה הראשונה):
  *
  *   TehillimInstall.detect()          -> {platform, inApp, browser, standalone, canPrompt}
@@ -38,20 +38,23 @@
     }
   }
 
+  // קריאה בלי רשת (30.11.2026): כל מבקר, לא רק האפליקציה המותקנת. בתת-הדומיין של
+  // הספרים המשותפים ה-Worker מגיש את אותו קובץ, וה-scope שם הוא כל האתר.
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", function () {
+      var onShort = /^t\./.test(location.hostname);
       navigator.serviceWorker
-        .register("/tehillim-sw.js", { scope: "/tehillim" })
-        .then(function (reg) {
-          if (!isStandalone()) return;
-          var send = function (w) {
-            if (w) w.postMessage({ type: "warm-texts" });
+        .register("/tehillim-sw.js", { scope: onShort ? "/" : "/tehillim" })
+        .then(function () {
+          return navigator.serviceWorker.ready;
+        })
+        .then(function (r) {
+          // אחרי שהדף נטען ונח: החימום רץ ב-service worker ולא מאט את הדף
+          var go = function () {
+            if (r.active) r.active.postMessage({ type: "warm-texts" });
           };
-          if (reg.active) send(reg.active);
-          else
-            navigator.serviceWorker.ready.then(function (r) {
-              send(r.active);
-            });
+          if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 8000 });
+          else setTimeout(go, 3000);
         })
         .catch(function () {
           /* בלי service worker האתר עובד כרגיל, רק בלי קריאה בלי רשת */

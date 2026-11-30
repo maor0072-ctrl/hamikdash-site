@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ספר תהילים - קריאה בלי חיבור | תהילים ישראל</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf7f1">
+<!-- דף הגיבוי של תהילים ישראל כשאין רשת (30.11.2026). ה-service worker מגיש אותו
+     במקום כל דף שלא נשמר בטלפון, גם בכתובת t.hamikdash.co.il של הספרים המשותפים.
+     לכן כל הקבצים נטענים מכתובת הבסיס של האתר ולא בנתיב יחסי: הדף מוגש גם תחת
+     תת-הדומיין, ושם נתיב יחסי היה מגיע ל-Worker ולא לקובץ. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Frank+Ruhl+Libre:wght@400;500;600;700&display=swap">
+<script>
+  // בסיס הקבצים: תחת t.hamikdash.co.il - האתר הראשי; בכל מקום אחר - אותו מקור.
+  var TH_BASE = /^t\./.test(location.hostname) ? "https://hamikdash.co.il" : "";
+  document.write('<link rel="stylesheet" href="' + TH_BASE + '/tehillim/reader.css">');
+  document.write('<script src="' + TH_BASE + '/tehillim/reader.js"><\/script>');
+</script>
+<style>
+  body{margin:0;font-family:"Heebo",Arial,sans-serif;background:#fffcf5;color:#2b2418}
+  .off-note{max-width:760px;margin:14px auto 4px;padding:12px 16px;border:1px solid #e6dcc6;border-radius:12px;background:#fff;font-size:16px;line-height:1.7}
+  .off-note b{display:block;font-size:18px;margin-bottom:4px}
+  .off-note a{color:#8a6a1f;font-weight:700}
+  .off-wait{max-width:760px;margin:40px auto;padding:0 16px;font-size:18px;line-height:1.8}
+</style>
+</head>
+<body class="thr-reading">
+<div id="rd"><p class="off-wait">טוען את ספר התהילים ששמור בטלפון...</p></div>
+<script>
+(function () {
+  var PLACE = "th_offline_place";
+  var mount = document.getElementById("rd");
+  function home() { location.href = (TH_BASE || "") + "/tehillim.html"; }
+  function fail() {
+    mount.innerHTML = "<div class='off-note'><b>אין חיבור לאינטרנט כרגע.</b>" +
+      "ספר התהילים עוד לא נשמר בטלפון הזה, ולכן אי אפשר לקרוא בלי חיבור. " +
+      "כשהחיבור יחזור, מספיק לפתוח את תהילים ישראל פעם אחת, והספר כולו יישמר לקריאה גם בלי רשת.</div>";
+  }
+  if (!window.THReader) { fail(); return; }
+  fetch(TH_BASE + "/tehillim/units.json").then(function (r) {
+    if (!r.ok) throw new Error("units " + r.status);
+    return r.json();
+  }).then(function (UNITS) {
+    var all = UNITS.map(function (u, i) { return i; });
+    var units = THReader.bookUnits(UNITS, all, function (i) { return TH_BASE + "/tehillim/text/" + i + ".json"; });
+    var start = null;
+    try { start = JSON.parse(localStorage.getItem(PLACE) || "null"); } catch (e) { start = null; }
+    var note = document.createElement("div");
+    note.className = "off-note";
+    note.innerHTML = "<b>אין חיבור לאינטרנט כרגע.</b>" +
+      "ספר התהילים כולו שמור בטלפון וזמין לקריאה. סימון פרקים בספרים המשותפים יחזור כשהחיבור יחזור." +
+      (TH_BASE ? "" : " <a href='/tehillim/personal.html'>לתהילים האישי שלי</a>");
+    THReader.create({
+      mount: mount,
+      units: units,
+      start: start && start.key != null ? start : null,
+      keepEarlier: true,
+      dedication: "ספר תהילים",
+      before: note,
+      backLabel: "חזרה לתהילים ישראל",
+      endText: "הגעתם לסוף ספר התהילים.",
+      endLabel: "חזרה לתהילים ישראל",
+      autoMark: false,
+      doneButton: false,
+      onBack: home,
+      onPlace: function (p) {
+        try { localStorage.setItem(PLACE, JSON.stringify({ key: p.key, verse: p.verse })); } catch (e) { /* גלישה פרטית */ }
+      }
+    });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>

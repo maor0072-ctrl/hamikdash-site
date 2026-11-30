@@ -1270,7 +1270,12 @@ body.thr-reading{padding-bottom:0}
       if ($("view-grid").classList.contains("on")) refresh();
     }, POLL_MS);
   }).catch(function () {
-    $("boot").innerHTML = "לא הצלחנו לטעון את הספר. נסו לרענן את הדף.";
+    // בלי רשת: ספר התהילים כולו שמור בטלפון. טעינה מחדש עוברת דרך ה-service worker,
+    // שמגיש בלי רשת את דף הקריאה של כל הספר (30.11.2026).
+    if (navigator.onLine === false && navigator.serviceWorker && navigator.serviceWorker.controller) { location.reload(); return; }
+    $("boot").innerHTML = navigator.onLine === false
+      ? "אין חיבור לאינטרנט כרגע. <a href='https://hamikdash.co.il/tehillim/offline.html'>לקריאה מספר התהילים ששמור בטלפון</a>"
+      : "לא הצלחנו לטעון את הספר. נסו לרענן את הדף.";
   });
 
 })();

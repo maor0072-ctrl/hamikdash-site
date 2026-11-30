@@ -201,7 +201,10 @@ async function offlinePage() {
 }
 
 function networkFirst(req) {
-  return fetch(req)
+  // בתת-הדומיין עוקפים את מטמון הדפדפן: עותק של דף ספר ממנו נפתח בלי רשת, ואז נתקע
+  // בלי השרת ("לא הצלחנו לטעון את הספר") במקום שיוגש דף הקריאה של כל הספר.
+  const go = ON_SHORT ? fetch(req.url, { cache: "no-store", credentials: "include" }) : fetch(req);
+  return go
     .then((r) => {
       // בתת-הדומיין הדף של ספר משותף חי מהשרת; עותק שמור שלו לא יעבוד בלי רשת,
       // ולכן שם לא שומרים דפים - בלי רשת מוגש דף הקריאה של כל הספר.

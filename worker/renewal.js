@@ -279,7 +279,7 @@ export function makeRenewal(cfg) {
   // ---------- נתבים ----------
   async function handle(request, env, url, headers) {
     const p = url.pathname;
-    if (p !== "/mine" && p !== "/renew" && p !== "/renewal-dry" && p !== "/why") return null;
+    if (p !== "/mine" && p !== "/renew" && p !== "/renewal-dry" && p !== "/why" && p !== "/send-link") return null;
     if (!kv(env) || !secret(env)) return new Response("not configured", { status: 503, headers });
 
     // /why - התשובה לשאלה שאחרי ההסרה. שני מקורות: הטופס בדף ההסרה של הוורקר (POST טופס,
@@ -305,6 +305,50 @@ export function makeRenewal(cfg) {
       const why = form.get("why") || "none";
       await recordWhy(env, why);
       return whyAnswer(why, removed);
+    }
+
+    // POST /send-link {email} - הכפתור „לתקן או להסיר שמות שמסרתי" באתר (יעקב, 30.11.2026).
+    // עד היום אפשר היה לתקן רק מהקישור שבמייל האישור, או מהמכשיר שממנו נמסרו השמות, ובאתר לא
+    // היה שום כפתור למי שאין לו אחד מהם. הקישור נשלח רק לכתובת שאיתה נמסרו השמות, ולכן מי שאינו
+    // בעל התיבה לא רואה ולא משנה כלום. **התשובה זהה תמיד** - גם כשאין רשומה, גם כשנחסם בקצב -
+    // כדי שאי אפשר יהיה לברר דרכה אם כתובת מסוימת מסרה שמות.
+    if (p === "/send-link") {
+      if (request.method !== "POST") return new Response("method not allowed", { status: 405, headers });
+      let d = {};
+      try { d = await request.json(); } catch (e) { d = {}; }
+      const ok = () => new Response("ok", { status: 200, headers });
+      if (d.website) return ok();
+      const email = String(d.email || "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200)
+        return new Response("bad email", { status: 400, headers });
+      const o = await ownerKeyOf(email);
+      // קצב: קישור אחד לכתובת בכל 10 דקות, ותקרה יומית לכל הוורקר נגד הצפת דואר.
+      if (await kv(env).get("rl:link:" + o)) return ok();
+      const dayKey = "rl:link-day:" + new Date().toISOString().slice(0, 10);
+      const sentToday = Number((await kv(env).get(dayKey)) || 0);
+      if (sentToday >= 300) return ok();
+      let rec = null;
+      try { rec = JSON.parse((await kv(env).get("sub:" + o)) || "null"); } catch (e) { rec = null; }
+      // בלי רשומה אין שליחת מייל, והתשובה הייתה חוזרת מהר יותר וחושפת שהכתובת אינה ברשימה.
+      // השהיה בטווח זמן השליחה מטשטשת את ההבדל (ממצא קודקס, 30.11.2026).
+      if (!rec || !names(rec).length || !rec.email) {
+        await new Promise((r) => setTimeout(r, 400 + Math.floor(Math.random() * 700)));
+        return ok();
+      }
+      await kv(env).put("rl:link:" + o, "1", { expirationTtl: 600 });
+      await kv(env).put(dayKey, String(sentToday + 1), { expirationTtl: 172800 });
+      const edit = await editUrlFor(env, o);
+      await cfg.sendMail(env, {
+        to: rec.email, replyTo: cfg.replyTo,
+        subject: "קישור לתיקון ולהסרה - " + T.list,
+        html: rtlEmail(WRAP +
+          `<p>שלום ${esc(rec.name || "")},</p>` +
+          `<p>ביקשתם באתר לתקן או להסיר את ${T.what} שמסרתם ל${T.list}. בקישור הזה אפשר לתקן שם, להוסיף שם או להסיר שם:</p>` +
+          `<p>${button(edit, "לתיקון ולהסרה")}</p>` +
+          `<p style="font-size:14px;color:#4a453e">הקישור אישי, ופותח את הרשימה שלכם מכל מכשיר. לא ביקשתם? אפשר להתעלם מהמייל, ושום דבר לא ישתנה.</p>` +
+          SIGN + `</div>`),
+      });
+      return ok();
     }
 
     // GET /mine?o=&s= - השמות של המוסר, לקישור העריכה האישי.
@@ -452,6 +496,20 @@ export function makeRenewal(cfg) {
     return report;
   }
 
+  // אותו מפתח בעלות כמו ownerHash בוורקרים - חייבים להיות זהים, אחרת הקישור לא ימצא רשומה.
+  async function ownerKeyOf(email) {
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode("hamikdash:" + email.toLowerCase()));
+    return Array.from(new Uint8Array(buf)).slice(0, 8)
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  // תיקון מחליף את כל הרשימה של המוסר, ולכן הוא מחייב את חתימת קישור העריכה (30.11.2026).
+  // עד אז השרת קיבל תיקון לפי כתובת מייל בלבד: מי שידע כתובת יכול היה לרוקן רשימה של אחר.
+  async function checkEdit(env, email, o, s) {
+    if (!secret(env) || !o || !s) return false;
+    if (o !== (await ownerKeyOf(String(email || "").trim()))) return false;
+    return s === (await hmac(secret(env), "edit:" + o));
+  }
+
   async function clearSubmitter(env, o) {
     const raw = await kv(env).get("sub:" + o);
     if (!raw) return;
@@ -463,7 +521,7 @@ export function makeRenewal(cfg) {
   }
 
   return {
-    handle, editUrlFor, clearSubmitter, whyForm,
+    handle, editUrlFor, clearSubmitter, whyForm, checkEdit,
     scheduled: (env) => scan(env, Date.now(), false),
     // לבדיקה מקומית ולרינדור דוגמאות
     _emails: { renewalEmail, keptEmail, healedEmail, passedEmail },

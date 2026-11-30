@@ -604,6 +604,10 @@ export default {
 
     // רשימה ריקה **בתיקון** היא בקשת הסרה מפורשת, לא טופס פגום.
     const isFix = d.kind === "correction";
+    // תיקון מחליף את כל הרשימה, ולכן רק עם חתימת קישור העריכה (30.11.2026). בלעדיה מי שידע
+    // כתובת מייל של אחר יכול היה לרוקן את הרשימה שלו. הדף מבקש קישור למייל ומנסה שוב.
+    if (isFix && !(await RENEW.checkEdit(env, email, String(d.o || ""), String(d.s || ""))))
+      return new Response("need link", { status: 403, headers });
     if (!bakashot.length && !isFix)
       return new Response("no bakashot", { status: 400, headers });
     for (const n of bakashot) {

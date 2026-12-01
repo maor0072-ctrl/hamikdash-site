@@ -3,7 +3,7 @@
    הגופן: Frank Ruhl Libre במשקל 600 - הדף הטוען צריך לבקש את המשקל הזה מ-Google Fonts. */
 
 .thr{--thr-paper:#fffcf5;--thr-ink:#1c1814;--thr-soft:#5a5248;--thr-gold:#9a7430;--thr-gold-deep:#7a5a22;
-  --thr-line:#e8dfcf;--thr-tint:#f6efe2;--thr-ok:#2e6b45;--read-size:26px;--read-lh:1.8;
+  --thr-line:#e8dfcf;--thr-tint:#f6efe2;--thr-ok:#2e6b45;--read-size:26px;--read-lh:1.4;
   background:var(--thr-paper);color:var(--thr-ink);font-family:Heebo,Arial,sans-serif;direction:rtl;
   min-height:100vh;min-height:100dvh;text-align:right}
 .thr *{box-sizing:border-box}

@@ -16,10 +16,11 @@
 //   קבצים סטטיים         - מהמטמון מיד ומתעדכנים ברקע (stale-while-revalidate).
 //   גופני גוגל          - נשמרים כבר בהתקנה, כדי שהכותרות לא ייפלו לגופן אחר.
 //   ה-API וכל השאר      - לא נוגעים, עובר ישר לרשת.
+// גרסה 3 (01.12.2026): ההחלפה ברקע עוקפת את מטמון הדפדפן - ראו staleWhileRevalidate.
 // להחלפת גרסה: להעלות את VERSION. מטמונים ישנים נמחקים ב-activate, והטקסטים
 // מחוממים מחדש מעצמם בביקור הבא (install.js שולח warm-texts מכל דף).
 
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "tehillim-" + VERSION;
 const TEXT_COUNT = 171; // tehillim/text/0.json עד 170.json
 
@@ -171,7 +172,10 @@ function staleWhileRevalidate(event, req) {
   return caches.open(CACHE).then(async (c) => {
     // reader.js?v=... בדף האישי - אם הכתובת המדויקת עוד לא נשמרה, אותו קובץ בלי הפרמטר
     const hit = (await c.match(req)) || (await c.match(req, { ignoreSearch: true }));
-    const net = fetch(req)
+    // cache: "no-cache" - הבדיקה ברקע עוקפת את מטמון ה-HTTP של הדפדפן (max-age של 4 שעות).
+    // בלי זה ההחלפה ברקע קיבלה מהדפדפן את אותו עותק ישן, ושינוי ב-reader.css לא הגיע
+    // לטלפון גם אחרי כמה פתיחות (01.12.2026, מרווח השורות). שרת שלא השתנה עונה 304 זול.
+    const net = fetch(req, { cache: "no-cache" })
       .then((r) => {
         if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
         return r;

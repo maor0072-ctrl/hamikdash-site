@@ -124,7 +124,7 @@
      opts.onCurrent(unit, prev)  היחידה שבראש המסך התחלפה (לתפיסה של הפרק הנוכחי בספר משותף, ט4)
      opts.onPlace({key, verse, unit})  המקום התעדכן (נקרא בכל גלילה, מוגבל לפעם בחצי שנייה)
      opts.onReachEnd()        סוף הרצף נראה על המסך (פעם אחת)
-     מחזיר: { flush()->Promise, destroy(), setNote(key, text), setRead(key, bool), current(), place(), marked() } */
+     מחזיר: { flush()->Promise, destroy(), setNote(key, text), setGate(key, Element|null), keys(), setRead(key, bool), current(), place(), marked() } */
   function create(opts) {
     opts = opts || {};
     var mount = opts.mount;
@@ -225,6 +225,9 @@
       u.note = el("p", "thr-note", esc(d.note || ""));
       head.appendChild(u.note);
       sec.appendChild(head);
+      u.gateBox = el("div", "thr-gate-box");
+      if (d.gate) u.gateBox.appendChild(d.gate);
+      sec.appendChild(u.gateBox);
       var first = d.first || 1;
       var html = verses.map(function (v, j) { return verseHtml(v, first + j); }).join(" ");
       u.txt = el("p", "thr-txt", html);
@@ -334,12 +337,13 @@
       showToast("פרק " + u.d.name + " סומן כנקרא", u);
       u.pending = setTimeout(function () { send(u, how); }, UNDO_MS);
     }
+    var INFLIGHT = [];  // סימונים שנשלחו ועוד לא נענו - flush ממתין גם להם (מעבר לפרק חסר, 01.12.2026)
     function send(u, how) {
       u.pending = null;
       var p;
       try { p = opts.onMark ? Promise.resolve(opts.onMark(u.d, how)) : Promise.resolve({ ok: true }); }
       catch (e) { p = Promise.reject(e); }
-      return p.then(function (r) {
+      var done = p.then(function (r) {
         if (r && r.ok === false) { var e = new Error("rejected"); e.userMessage = r.message; throw e; }
         if (MARKED.indexOf(u.d.key) === -1) MARKED.push(u.d.key);
       }).catch(function (e) {
@@ -347,9 +351,12 @@
         paintBtn(u);
         if (!dead) showToast((e && e.userMessage) || ("הסימון של פרק " + u.d.name + " לא נקלט. אפשר ללחוץ שוב על סיימתי."), null);
       });
+      INFLIGHT.push(done);
+      done.then(function () { INFLIGHT = INFLIGHT.filter(function (x) { return x !== done; }); });
+      return done;
     }
     function flush() {
-      var ps = [];
+      var ps = INFLIGHT.slice();
       U.forEach(function (u) {
         if (u.pending) { clearTimeout(u.pending); ps.push(send(u, "flush")); }
       });
@@ -493,6 +500,17 @@
         u.d.note = text || "";
         if (u.note) u.note.textContent = u.d.note;
       },
+      // כרטיס בולט בראש יחידה (פרק שכבר נקרא בספר משותף, 01.12.2026). gate=null מסיר.
+      // אפשר לקרוא גם ליחידה שעוד לא נבנתה - הכרטיס יופיע כשתיבנה.
+      setGate: function (key, gate) {
+        var u = byKey[String(key)];
+        if (!u) return;
+        u.d.gate = gate || null;
+        if (!u.gateBox) return;
+        u.gateBox.innerHTML = "";
+        if (gate) u.gateBox.appendChild(gate);
+      },
+      keys: function () { return U.map(function (u) { return u.d.key; }); },
       setRead: function (key, on) {
         var u = byKey[String(key)];
         if (!u) return;

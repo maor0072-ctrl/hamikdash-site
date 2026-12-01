@@ -228,6 +228,10 @@ details.how .note-box{margin:8px 0 0}
 
 /* ---------- אפיון 23.11.2026: עמוד הספר מפנה, מסך הקריאה ב-reader.js ---------- */
 .mych-go{width:100%;margin-top:14px;font-size:19px}
+.cycle-note{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#eef5ee;border:1px solid #b9d3bd;
+  color:#2e5a38;font-size:15.5px;font-weight:600;line-height:1.5}
+.mych-left{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--ink)}
+.mych-left a{color:var(--gold-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .mych .mych-min{margin-top:10px;line-height:1.6}
 .resume{display:block;width:calc(100% - 32px);font-family:inherit;text-align:right;cursor:pointer;
   border:2px solid var(--gold);background:#fffaf0;font-size:17px;line-height:1.5;color:var(--ink)}
@@ -272,6 +276,7 @@ body.thr-reading{padding-bottom:0}
   </div>
 
   <div class="prog">
+    <p class="cycle-note" id="cycle-note" style="display:none"></p>
     <div class="prog-bar"><i class="read" id="pb-read"></i><i class="taken" id="pb-taken"></i></div>
     <div class="prog-line">
       <span id="p-read"></span>
@@ -289,6 +294,7 @@ body.thr-reading{padding-bottom:0}
     <div class="mych-kicker">הפרק הבא לקריאה</div>
     <h2 class="mych-title" id="mych-title"></h2>
     <p class="tiny" id="mych-note" style="margin:4px 0 0;display:none"></p>
+    <p class="mych-left" id="mych-left" style="display:none"></p>
     <button type="button" class="btn btn-lg mych-go" id="mych-go"></button>
     <p class="mych-min">קוראים וגוללים מפרק לפרק. פרק שגוללים ממנו לבא אחריו נספר כנקרא, ותמיד אפשר ללחוץ "סיימתי".</p>
     <a href="#choose" class="mych-other" id="mych-other">לבחור פרק אחר או כמה פרקים</a>
@@ -683,6 +689,10 @@ body.thr-reading{padding-bottom:0}
     });
 
     var ch = chapterStats();
+    var cyc = STATE && STATE.kind !== "klali" ? Number(STATE.cycle || 0) : 0;
+    $("cycle-note").style.display = cyc > 1 ? "" : "none";
+    if (cyc > 1) $("cycle-note").textContent = "הספר הושלם" + (cyc > 2 ? " כבר " + (cyc - 1) + " פעמים" : "") +
+      ". תודה לכל הקוראים! עכשיו קוראים סבב " + cyc + ", ולכן הפרקים מסומנים מההתחלה.";
     $("p-read").innerHTML = "נקראו <strong>" + ch.read + "</strong> מתוך 150 פרקים";
     $("p-taken").innerHTML = ch.taken
       ? (ch.taken === 1 ? "<strong>פרק אחד</strong> נבחר וטרם סומן כנקרא"
@@ -718,8 +728,9 @@ body.thr-reading{padding-bottom:0}
     for (var c in byCh) {
       var o = byCh[c];
       if (o.read === o.n) read++;
-      else if (o.free === o.n) free++;
-      else taken++;
+      // פרק שחלק מאותיותיו נקראו ואיש לא מחזיק את השאר אינו "נבחר" - הוא עוד לא נקרא (01.12.2026)
+      else if (o.taken > 0) taken++;
+      else free++;
     }
     return { read: read, taken: taken, free: free, mineUnits: mineUnits };
   }
@@ -916,6 +927,13 @@ body.thr-reading{padding-bottom:0}
   var OVERFLOW_NOW = [];  // קריאה כפולה שהשרת העביר לספר אחר: {i, label}   // סימנתי, אבל מישהו אחר סימן קודם בסבב הזה
   var takeTimer = null, relTimers = {};
   var DEDICATION = "להצלחת תורמי העמותה, הקוראים וכל ישראל.";
+  // נוסח הכרטיס על פרק שכבר נקרא (01.12.2026)
+  // הנוסח של יעקב כמעט מילה במילה; "שבו הפרק עוד חסר" - כך באמת עובד placeOverflow
+  var GATE_TITLE = "כבר קראו את הפרק הזה";
+  var GATE_TEXT = "אתם יכולים להמשיך לקרוא, וזה ייחשב לספר אחר שבו הפרק עוד חסר. ואפשר ללחוץ כאן, ולהגיע לפרק הבא שעדיין לא קראו:";
+  var GATE_BTN = "לפרק הבא שעוד לא נקרא:";
+  var LEFT_LIST_MAX = 15;
+  function leftText(n) { return n === 1 ? "נשאר פרק אחד להשלמת הספר" : "נשארו " + n + " פרקים להשלמת הספר"; }
 
   function unitName(i) {
     var u = UNITS[i];
@@ -948,9 +966,10 @@ body.thr-reading{padding-bottom:0}
   }
   function fromHere(a) { var out = []; for (var i = a; i < UNITS.length; i++) out.push(i); return out; }
 
-  function startReading(seq, start) {
+  function startReading(seq, start, keepSession) {
     if (!seq || !seq.length) return;
-    DONE_NOW = []; ALREADY_NOW = []; OVERFLOW_NOW = []; CLOSED_NOW = false; HELD = [];
+    if (!keepSession) { DONE_NOW = []; ALREADY_NOW = []; OVERFLOW_NOW = []; CLOSED_NOW = false; }
+    HELD = [];
     var units = THReader.bookUnits(UNITS, seq, function (i) { return SITE + "/tehillim/text/" + i + ".json"; });
     units.forEach(function (u) {
       var s = stateOf(u.key);
@@ -975,9 +994,135 @@ body.thr-reading{padding-bottom:0}
       onCurrent: onCurrent,
       onPlace: savePlace
     });
+    applyGates();
+    freshState();
+  }
+
+  // ---------- פרקים חסרים קודם (יעקב, 01.12.2026) ----------
+  // "כשנשארו פרקים בודדים, אם אדם נכנס, קודם יקרא את מה שלא קראו, כדי להשלים את
+  // הספר, אפילו אם הפרקים לא ברצף." הקורא הרציף ממשיך לפרקים הבאים לפי הסדר; פרק
+  // שכבר נקרא בספר הזה מקבל בראשו כרטיס עם כפתור לפרק הבא שעוד חסר. אין קפיצה
+  // אוטומטית - מי שרוצה להמשיך ברצף ממשיך, והקריאה נזקפת לספר אחר שבו הפרק חסר.
+  // נקרא לפני הביקור הזה - בידי אחר, או בידי הקורא עצמו בכניסה קודמת
+  function readBefore(i, s) { return !!(s && s.s === "read") && DONE_NOW.indexOf(i) === -1 && ALREADY_NOW.indexOf(i) === -1; }
+  function isMissing(s) { return !!(s && s.s !== "read"); }
+  // הפרק החסר הבא אחרי היחידה after, במעגל: קודם פנוי, ואם אין - כזה שמישהו בחר ועוד לא סימן.
+  // היחידה שבראש המסך ומה שסומן עכשיו אינם נחשבים.
+  function nextMissing(after) {
+    if (!STATE || !STATE.units) return null;
+    var n = UNITS.length, cur = READER && READER.current();
+    var skip = function (i) {
+      return (cur && cur.key === i) || DONE_NOW.indexOf(i) !== -1 || ALREADY_NOW.indexOf(i) !== -1;
+    };
+    var taken = null;
+    for (var k = 1; k <= n; k++) {
+      var i = (after + k) % n, s = stateOf(i);
+      if (!isMissing(s) || skip(i)) continue;
+      if (s.s === "free") return i;
+      if (taken === null) taken = i;
+    }
+    return taken;
+  }
+  function missingList() {
+    if (!STATE || !STATE.units) return [];
+    return STATE.units.filter(function (u) { return u.s !== "read"; }).map(function (u) { return u.i; })
+      .sort(function (a, b) { return a - b; });
+  }
+  function gateFor(i) {
+    var box = document.createElement("div");
+    box.className = "thr-gate";
+    box.setAttribute("role", "note");
+    var nx = nextMissing(i);
+    var left = missingNames(missingList().filter(function (x) { return DONE_NOW.indexOf(x) === -1; })).length;
+    box.innerHTML = "<b>" + GATE_TITLE + "</b><p>" + GATE_TEXT + "</p>";
+    if (nx !== null) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = GATE_BTN + " פרק " + unitName(nx);
+      b.addEventListener("click", function () { jumpFrom(i, b); });
+      box.appendChild(b);
+      if (left > 1) {
+        var sm = document.createElement("small");
+        sm.textContent = leftText(left);
+        box.appendChild(sm);
+      }
+    }
+    return box;
+  }
+  // כרטיס רק בראשון של רצף פרקים שכבר נקראו, לא בכל אחד מהם
+  function applyGates() {
+    if (!READER || !READER.setGate) return;
+    var keys = READER.keys(), prevRead = false;
+    keys.forEach(function (i) {
+      var r = readBefore(i, stateOf(i));
+      READER.setGate(i, r && !prevRead ? gateFor(i) : null);
+      prevRead = r;
+    });
+  }
+  // מצב הספר מתיישן מרגע טעינת הדף - מרעננים בתחילת קריאה ובמעבר פרק (לא יותר מפעם ב-15 שניות)
+  var freshAt = 0;
+  function freshState(force) {
+    if (!force && Date.now() - freshAt < 15000) return Promise.resolve();
+    freshAt = Date.now();
+    return fetch(API + "/api/book/" + TOKEN + "/state?rk=" + encodeURIComponent(RK))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !d.units) return;
+        STATE = d;
+        applyGates();
+      })
+      .catch(function () { /* בלי רענון - הכרטיסים לפי המצב הקודם */ });
+  }
+  // המעבר: ממתינים לסימונים שבדרך, מרעננים את המצב ובוחרים יעד מחדש (מה שהיה חסר
+  // לפני דקה אולי כבר נקרא), ורק אז מחליפים את מסך הקריאה. הסיכום של הביקור נשמר.
+  var jumping = false;
+  function jumpFrom(from, btn) {
+    if (!READER || jumping) return;
+    jumping = true;
+    if (btn) { btn.disabled = true; btn.textContent = "רגע..."; }
+    var r = READER;
+    clearTimeout(takeTimer);
+    for (var k in relTimers) clearTimeout(relTimers[k]);
+    relTimers = {};
+    r.flush().then(function () { return freshState(true); }).then(function () {
+      jumping = false;
+      if (READER !== r) return;
+      var to = nextMissing(from);
+      if (to === null) { applyGates(); return; }
+      var held = HELD.slice();
+      READER.destroy();
+      READER = null;
+      releaseIdx(held);
+      startReading(fromHere(to), null, true);
+      savePlace({ key: to, verse: 1 });
+    }, function () {
+      jumping = false;
+      applyGates();
+    });
+  }
+  // שמות להצגה: פרק שלם בשמו; מקי"ט (22 אותיות) - כל אות בשמה, וכשחסרות יותר מ-3 - במספר
+  function missingNames(list) {
+    var out = [], parts = [];
+    list.forEach(function (x) {
+      var u = UNITS[x];
+      if (u.part) parts.push(x);
+      else out.push({ i: x, name: THReader.hebName(u.ch) });
+    });
+    if (parts.length) {
+      var all = UNITS.filter(function (u) { return u.part; }).length;
+      var nm = THReader.hebName(UNITS[parts[0]].ch);
+      var item = parts.length === all ? { i: parts[0], name: nm }
+        : parts.length > 3 ? { i: parts[0], name: nm + " (" + parts.length + " אותיות)" }
+        : null;
+      if (item) out.push(item);
+      else parts.forEach(function (x) { out.push({ i: x, name: unitName(x) }); });
+      out.sort(function (a, b) { return a.i - b.i; });
+    }
+    return out;
   }
 
   function onCurrent(u, prev) {
+    freshState();
     clearTimeout(takeTimer);
     if (prev) scheduleRelease(prev.key);
     if (relTimers[u.key]) { clearTimeout(relTimers[u.key]); delete relTimers[u.key]; }
@@ -988,8 +1133,11 @@ body.thr-reading{padding-bottom:0}
     if (!READER || HELD.indexOf(i) !== -1 || DONE_NOW.indexOf(i) !== -1 || ALREADY_NOW.indexOf(i) !== -1) return;
     var s = stateOf(i);
     if (s && s.s === "read") return;
+    var r = READER;
     post("/take", { readerKey: RK, readerName: readerName(), idxs: [i] }).then(function (d) {
-      if (!d || !d.ok || !READER) return;
+      if (!d || !d.ok) return;
+      // תשובה שהגיעה אחרי מעבר או יציאה - התפיסה כבר לא שייכת לאף מסך
+      if (!READER || READER !== r) { if ((d.taken || []).indexOf(i) !== -1) releaseIdx([i]); return; }
       if ((d.taken || []).indexOf(i) !== -1) HELD.push(i);
       if ((d.alreadyRead || []).indexOf(i) !== -1) READER.setNote(i, "נקרא כבר בסבב הזה");
       else if ((d.shared || []).indexOf(i) !== -1) READER.setNote(i, "קוראים גם אחרים את הפרק הזה");
@@ -1036,6 +1184,7 @@ body.thr-reading{padding-bottom:0}
       else if (ALREADY_NOW.indexOf(i) === -1) ALREADY_NOW.push(i);
       (d.overflow || []).forEach(function (o) { OVERFLOW_NOW.push(o); });
       if (d.closed) CLOSED_NOW = true;
+      freshState(true);
       return { ok: true, already: !(d.read && d.read.length) };
     });
   }
@@ -1188,8 +1337,24 @@ body.thr-reading{padding-bottom:0}
     $("mych-go").textContent = "להתחיל לקרוא מפרק " + unitName(i);
     $("mych-note").style.display = othersToo ? "" : "none";
     $("mych-note").textContent = othersToo ? "קוראים גם אחרים את הפרק הזה. אפשר לקרוא אותו, ומי שמסמן ראשון - הפרק נספר." : "";
+    var miss = missingNames(missingList());
+    if (miss.length > 1 && miss.length <= LEFT_LIST_MAX) {
+      var names = miss.map(function (m) {
+        return "<a href='#' data-i='" + m.i + "'>" + escapeHtml(m.name) + "</a>";
+      });
+      $("mych-left").innerHTML = escapeHtml(leftText(miss.length)) + ": " + names.join(", ") + ".";
+      $("mych-left").style.display = "";
+    } else {
+      $("mych-left").style.display = "none";
+    }
     $("mych").style.display = "";
   }
+  $("mych-left").addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[data-i]") : null;
+    if (!a) return;
+    e.preventDefault();
+    startReading(fromHere(Number(a.getAttribute("data-i"))));
+  });
 
   $("mych-go").addEventListener("click", function () {
     if (CARD_IDX !== null) startReading(fromHere(CARD_IDX));

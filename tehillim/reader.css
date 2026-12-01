@@ -44,6 +44,15 @@
 .thr-sub{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--thr-soft)}
 .thr-note{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--thr-soft)}
 .thr-note:empty{display:none}
+/* ---------- כרטיס "את הפרק הזה כבר קראו" בספר משותף (01.12.2026) ---------- */
+.thr-gate-box:empty{display:none}
+.thr-gate{margin:10px 0 6px;padding:14px 16px;border:1.5px solid var(--thr-gold);border-radius:14px;
+  background:var(--thr-tint);font-family:Heebo,sans-serif;color:var(--thr-ink)}
+.thr-gate b{display:block;font-size:17px;font-weight:700;color:var(--thr-gold-deep);margin:0 0 4px}
+.thr-gate p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--thr-soft)}
+.thr-gate button{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--thr-gold-deep);
+  color:#fff;font-size:16px;font-weight:700;padding:10px 14px}
+.thr-gate small{display:block;margin-top:8px;font-size:13px;color:var(--thr-soft)}
 .thr-txt{margin:4px 0 0;font-family:"Frank Ruhl Libre",serif;font-size:var(--read-size);font-weight:600;
   line-height:var(--read-lh);color:var(--thr-ink);text-align:right;text-wrap:pretty;overflow-wrap:break-word}
 .thr-v{white-space:normal}

@@ -149,6 +149,8 @@ export function selectItems(rows, now, sticky) {
       targetDate: td,
       targetPast: !!(td && /^\d{4}-\d{2}-\d{2}$/.test(td) && td < today),
       general: general,
+      cycle: Number(r.cycle || 0),
+      roundNote: roundNote(r.cycle, r.kind === "klali"),
       createdAt: r.createdAt || 0,
       st: st,
     });
@@ -158,6 +160,15 @@ export function selectItems(rows, now, sticky) {
     return b.createdAt - a.createdAt;
   });
   return out;
+}
+
+// ספר שהושלם ונפתח שוב לסבב נוסף (הוראת יעקב 01.12.2026): ליד השם במסך
+// הראשי ובקטלוג - "כבר נקרא ספר אחד. זה ספר 2", "כבר נקראו 2 ספרים. זה ספר 3".
+// הקריאה הכללית אינה ספר על אדם מסוים, ולכן אין לה את השורה הזאת.
+export function roundNote(cycle, klali) {
+  const n = Number(cycle || 0);
+  if (klali || n < 2) return "";
+  return (n === 2 ? "כבר נקרא ספר אחד" : "כבר נקראו " + (n - 1) + " ספרים") + ". זה ספר " + n;
 }
 
 function fmtDate(iso) {
@@ -183,6 +194,7 @@ function row(it) {
   return (
     '<li><a class="bk" href="' + SHORT + "/" + esc(it.id) + '">' +
     '<span class="bk-t">' + (it.klali ? "הספר הכללי - " : "") + esc(it.label) + "</span>" +
+    (it.roundNote ? '<span class="bk-c">' + esc(it.roundNote) + "</span>" : "") +
     '<span class="bk-m"><span>נקראו ' + it.st.read + " מתוך " + it.st.total + "</span><span>" + left + "</span></span>" +
     '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
     (note ? '<span class="bk-n">' + note + "</span>" : "") +
@@ -229,6 +241,7 @@ export function renderCatalog(items, opts) {
     "box-shadow:var(--shadow);padding:13px 16px;color:var(--ink);line-height:1.35}" +
     ".bk:hover{text-decoration:none;border-color:var(--gold)}" +
     ".bk-t{display:block;font-family:'Frank Ruhl Libre','Heebo',serif;font-size:20px;font-weight:700;line-height:1.3;text-wrap:balance}" +
+    ".bk-c{display:block;font-size:15px;font-weight:600;color:var(--gold-deep);margin-top:2px}" +
     ".bk-m{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--ink-soft);margin-top:4px}" +
     ".bar{display:block;height:6px;border-radius:3px;background:#efe6d5;overflow:hidden;margin-top:8px}" +
     ".bar i{display:block;height:100%;background:var(--gold)}" +

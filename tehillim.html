@@ -116,6 +116,7 @@ body.th-inner .hero-ctas,body.th-inner .th-hero .sub,body.th-inner #counter,body
   padding:12px 16px;color:var(--ink);box-shadow:var(--shadow);line-height:1.35}
 .th-bk:hover{text-decoration:none;border-color:var(--gold)}
 .th-bk .n{font-family:"Frank Ruhl Libre","Heebo",serif;font-weight:700;font-size:19px;line-height:1.3;text-wrap:balance}
+.th-bk .c{font-size:15px;font-weight:600;color:var(--gold-deep);margin-top:2px}
 .th-bk .m{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink-soft);margin-top:3px}
 .th-bk .bar{height:6px;background:#efe6d5;border-radius:3px;margin-top:8px;overflow:hidden}
 .th-bk .bar i{display:block;height:100%;background:var(--gold)}
@@ -684,9 +685,10 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
     var a = document.createElement("a");
     a.className = "th-bk";
     a.href = "https://t.hamikdash.co.il/" + encodeURIComponent(b.id);
-    a.innerHTML = "<div class='n'></div><div class='m'><span class='r'></span><span class='l'></span></div>"
+    a.innerHTML = "<div class='n'></div><div class='c' hidden></div><div class='m'><span class='r'></span><span class='l'></span></div>"
       + "<div class='bar' aria-hidden='true'><i></i></div>";
     a.querySelector(".n").textContent = b.klali ? "הספר הכללי - " + b.label : b.label;
+    if (b.roundNote) { a.querySelector(".c").textContent = b.roundNote; a.querySelector(".c").hidden = false; }
     a.querySelector(".r").textContent = "נקראו " + read + " מתוך " + total;
     a.querySelector(".l").textContent = b.klali ? "פתוח תמיד" : "עוד " + (total - read);
     a.querySelector(".bar i").style.width = Math.round(read / total * 100) + "%";

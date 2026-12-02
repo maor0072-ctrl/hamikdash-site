@@ -390,7 +390,8 @@
   }
   function startEdit(scope){if(state.jobs)return;state=initial();state.mode='edit';state.scope=scope;state.baseline={};
     KINDS.forEach(k=>state.baseline[k]=cache[k].names.map(n=>wire({...n,type:k})));
-    state.items=scope.flatMap(k=>cache[k].names.map(n=>({...blank(),...n,id:uid(),type:k})));
+    /* orig - השם כפי שהגיע מהשרת. תיקון איות אינו הסרה, ולכן „למה הסרתם" נשאל רק על שם שהכרטיס שלו נמחק (02.12.2026). */
+    state.items=scope.flatMap(k=>cache[k].names.map(n=>({...blank(),...n,id:uid(),type:k,orig:n.name+'|'+n.parent})));
     state.me={...(cache[scope.find(k=>cache[k].names.length)||scope[0]].me||state.me)};state.stage='names';state.active=null;message='';persist();render();}
   function planJobs(){const jobs=[];for(const kind of KINDS){const entries=state.items.filter(n=>n.type===kind);const list=entries.map(wire);
     if(state.mode==='edit'){
@@ -430,8 +431,8 @@
     if(failed&&failed.status===403&&!state.received){state.jobs=null;persist();openLink(TEXT.linkNeeded);return;}
     if(failed){state.stage='details';persist();render();const pending=state.jobs.reduce((sum,j)=>sum+j.entries.length,0);
       notify((pending?format(TEXT.partial,{sent:state.received,pending}):TEXT.partialChanges)+(failed.status?format(TEXT.code,{code:failed.status}):TEXT.network),true);return;}
-    if(state.mode==='edit'){const key=n=>n.name+'|'+n.parent;state.removed=[];state.why='';
-      KINDS.forEach(k=>{const now=new Set(cache[k].names.map(key));(state.baseline[k]||[]).forEach(n=>{if(!now.has(key(n)))state.removed.push({...n,type:k});});});}
+    if(state.mode==='edit'){const key=n=>n.name+'|'+n.parent;state.removed=[];state.why='';const kept=new Set(state.items.map(n=>n.orig).filter(Boolean));
+      KINDS.forEach(k=>{const now=new Set(cache[k].names.map(key));(state.baseline[k]||[]).forEach(n=>{if(!now.has(key(n))&&!kept.has(key(n)))state.removed.push({...n,type:k});});});}
     state.jobs=null;state.stage='done';state.active=null;publicCache=null;
     try{localStorage.removeItem(DRAFT);}catch(e){storageWarning();}message='';render();
     /* התוצאה בראש המסך (02.12.2026): עד כאן הדף נשאר במקום שבו נלחץ הכפתור, באמצע מלל ההסבר. */

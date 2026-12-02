@@ -279,7 +279,8 @@ function thanksHtml(name, cholim, isFix, isEmpty, removeUrl, editUrl, also) {
   // קישור העריכה האישי פותח את השמות מהשרת בכל מכשיר; ?edit=1 הוא גיבוי למכשיר המקורי.
   const EDIT = editUrl || EDIT_PAGE;
   const extra = also || [];
-  const all = cholim.map((n) => Object.assign({ kind: "refua" }, n)).concat(extra);
+  // also קודם: אלה המנות שנשלחו לפני המנה הזאת, וכך השמות מופיעים בסדר שבו נמסרו.
+  const all = extra.concat(cholim.map((n) => Object.assign({ kind: "refua" }, n)));
   const mixed = extra.some((n) => n.kind !== "refua");
   const h = (t) => `<p style="margin:22px 0 6px"><b>${t}</b></p>`;
 

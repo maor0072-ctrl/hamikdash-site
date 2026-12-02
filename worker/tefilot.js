@@ -284,7 +284,8 @@ function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl, also) {
   // קישור העריכה האישי פותח את השמות מהשרת בכל מכשיר; ?edit=1 הוא גיבוי למכשיר המקורי.
   const EDIT = editUrl || EDIT_PAGE;
   const extra = also || [];
-  const all = bakashot.map((n) => Object.assign({ kind: "bakasha" }, n)).concat(extra);
+  // also קודם: אלה המנות שנשלחו לפני המנה הזאת, וכך השמות מופיעים בסדר שבו נמסרו.
+  const all = extra.concat(bakashot.map((n) => Object.assign({ kind: "bakasha" }, n)));
   const mixed = extra.some((n) => n.kind !== "bakasha");
   const h = (t) => `<p style="margin:22px 0 6px"><b>${t}</b></p>`;
 

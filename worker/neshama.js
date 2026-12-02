@@ -269,7 +269,6 @@ function thanksHtml(name, niftarim, isFix, isEmpty, total, restoreUrl) {
     (isEmpty ? "" :
       `<ul style="background:#f3ece0;border-right:4px solid #b08434;padding:14px 24px 14px 18px;` +
       `border-radius:8px;list-style:none;margin:20px 0">${list}</ul>`) +
-    explain +
     // **קישור תיקון, בולט, בכל שלוש הגרסאות.** עד 13.10.2026 המייל הזה החזיק
     // שני קישורים בלבד ושניהם לתרומה, ואת כתובת הדף הוא הציג כטקסט אפור שאינו
     // לחיץ - כלומר אמר „אפשר לשנות שמות בכל עת דרך האתר" ולא נתן דרך לעשות
@@ -279,15 +278,18 @@ function thanksHtml(name, niftarim, isFix, isEmpty, total, restoreUrl) {
     // הוא המצטבר מרשומת המוסר, כדי שמי שמסר בשתי פעימות יראה את הסך הכול
     // ולא יחשוב שהמנה הראשונה אבדה. חסר (KV נפל)? השורה פשוט לא מוצגת.
     (isEmpty || !total ? "" :
-      `<p style="margin:26px 0 0">עד כה שלחתם <strong>${total}</strong> ` +
+      `<p style="margin:18px 0 0">עד כה שלחתם <strong>${total}</strong> ` +
       `${total === 1 ? "שם" : "שמות"} לעילוי נשמה.</p>`) +
     (isEmpty ? "" :
       `<p style="margin:14px 0 8px"><a href="${PAGE}?edit=1" ` +
       `style="background:#f3ece0;border:1px solid #b08434;color:#6b4e12;` +
       `text-decoration:none;padding:11px 22px;border-radius:8px;` +
       `display:inline-block;font-weight:bold">לתיקון השמות או להוספת שמות</a></p>` +
-      `<p style="font-size:14px;color:#6b655c;margin:0">נפתח בכל מכשיר - מקלידים ` +
-      `את כתובת הדואר הזאת ובוחרים „מסרנו שמות בעבר", והשמות שמסרתם ייטענו מעצמם.</p>`) +
+      `<p style="font-size:14px;color:#6b655c;margin:0">נפתח בכל מכשיר - ממלאים ` +
+      `את השם, הטלפון וכתובת הדואר הזאת, והשמות שמסרתם יופיעו לתיקון.</p>`) +
+    // ההסברים הארוכים **אחרי** קישור התיקון (02.12.2026): קודם הם ישבו לפניו, שבע
+    // פסקאות, ומי שפתח את המייל כדי לתקן שם לא הגיע אליו.
+    explain +
     (isEmpty ? "" :
       `<p style="margin:16px 0 0">ורצוי מאוד לתרום סכום כלשהו על כל שם ושם. ` +
       `הצדקה עצמה היא עילוי נשמה, והיא מה שמאפשר לאברכים לשבת וללמוד.</p>`) +
@@ -888,8 +890,10 @@ export default {
       ({
         to: email,
         replyTo: REPLY_TO_OWNER,
-        subject: isEmpty ? "השמות הוסרו"
-               : isFix ? "התיקון התקבל" : "קיבלנו את השמות לעילוי נשמה",
+        // הנושא אומר באיזו רשימה מדובר (02.12.2026): מי שמסר גם לרפואה מקבל
+        // משם מייל נפרד, ו„התיקון התקבל" לבדו לא אמר לו איזה מהם.
+        subject: isEmpty ? "השמות הוסרו מרשימת עילוי הנשמה"
+               : isFix ? "התיקון ברשימת עילוי הנשמה התקבל" : "קיבלנו את השמות לעילוי נשמה",
         html: thanksHtml(d.name, niftarim, isFix, isEmpty, total, restoreUrl),
       })
     );

@@ -584,7 +584,14 @@ textarea.nf-in{min-height:88px;resize:vertical}
     if (!el) el = $("view-intro");
     el.classList.add("on");
     currentView = el.id.slice(5);
-    window.scrollTo(0, 0);
+    // מסך שאינו הפתיחה נפתח על הכותרת שלו, לא על ראש הדף (02.12.2026): בטלפון ההסבר
+    // שבראש הדף תופס מסך שלם, והאדם ראה אותו שוב אחרי כל לחיצה ואת המסך עצמו לא.
+    if (view === "intro") window.scrollTo(0, 0);
+    else {
+      var hd = document.querySelector(".site-header");
+      var off = hd && getComputedStyle(hd).position !== "static" ? hd.getBoundingClientRect().height + 8 : 8;
+      window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - off));
+    }
     if (view === "intro") { refreshIntro(); loadPublic(); }
     if (view === "list") renderList();
     if (view === "edit") renderEdit();
@@ -1319,6 +1326,11 @@ textarea.nf-in{min-height:88px;resize:vertical}
       var n = soulOf(s);
       // **אזהרה, לא שגיאה.** תאריך שהמוסר כבר אישר „להשאיר כך" לא נשאל שוב.
       var chk = s.dateOk === n.date ? null : checkHebDate(n.date);
+      // בבורר הלועזי האדם לא „כתב" כלום, והוא אולי כבר בחר „לא יודע" בשנה (02.12.2026).
+      // ההודעה אומרת לו למה השנה חשובה, ושאפשר להמשיך בלעדיה.
+      if (chk && s.cal === "civ" && /^[0-9]{1,2}[.\/][0-9]{1,2}$/.test(n.date))
+        chk = { msg: "בתאריך לועזי השנה חשובה: לפיה מחשבים את התאריך העברי של היארצייט. " +
+                     "אם השנה ידועה, בוחרים אותה בתיבת השנה. אם לא ידועה - להשאיר כך.", fix: null };
       if (chk) warn.push({ who: fullName(n) || ("נפטר " + (i + 1)), input: dateProxy(s),
                            msg: chk.msg, fix: chk.fix, card: s });
       out.push(n);

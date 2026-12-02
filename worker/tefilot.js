@@ -286,6 +286,8 @@ function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl, also) {
   const extra = also || [];
   // also קודם: אלה המנות שנשלחו לפני המנה הזאת, וכך השמות מופיעים בסדר שבו נמסרו.
   const all = extra.concat(bakashot.map((n) => Object.assign({ kind: "bakasha" }, n)));
+  // רפואה תמיד לפני שאר הבקשות, כמו בדף; sort יציב ולכן בתוך כל סוג נשמר סדר המסירה.
+  all.sort((a, b) => (a.kind === "refua" ? 0 : 1) - (b.kind === "refua" ? 0 : 1));
   const mixed = extra.some((n) => n.kind !== "bakasha");
   const h = (t) => `<p style="margin:22px 0 6px"><b>${t}</b></p>`;
 

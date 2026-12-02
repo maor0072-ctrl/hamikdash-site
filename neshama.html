@@ -450,6 +450,8 @@ textarea.nf-in{min-height:88px;resize:vertical}
       <div class="actions">
         <button type="button" class="btn btn-lg" id="edit-submit">שליחת התיקון</button>
       </div>
+      <!-- סבב 2 (02.12.2026): מי שבא לתקן וגם להוסיף לא מצא כאן איך מוסיפים. -->
+      <p class="nf-exl" style="margin-top:10px">רוצים גם להוסיף שם חדש? קודם שולחים את התיקון, ובמסך הבא יש כפתור "הוספת שמות נוספים".</p>
       <div id="edit-msg" class="form-msg"></div>
       <button type="button" class="back-link" data-go="intro">חזרה</button>
     </div>
@@ -1328,6 +1330,10 @@ textarea.nf-in{min-height:88px;resize:vertical}
       var chk = s.dateOk === n.date ? null : checkHebDate(n.date);
       // בבורר הלועזי האדם לא „כתב" כלום, והוא אולי כבר בחר „לא יודע" בשנה (02.12.2026).
       // ההודעה אומרת לו למה השנה חשובה, ושאפשר להמשיך בלעדיה.
+      // תאריך לועזי בלי שנה שנמסר כבר ולא שונה: האדם אישר אותו במסירה, ובא עכשיו
+      // לתקן משהו אחר. לשאול אותו שוב על השנה עוצר תיקון של שם האם (סבב 3, 02.12.2026).
+      if (chk && s.orig && n.date === s.orig.date && /^[0-9]{1,2}[.\/][0-9]{1,2}$/.test(n.date))
+        chk = null;
       if (chk && s.cal === "civ" && /^[0-9]{1,2}[.\/][0-9]{1,2}$/.test(n.date))
         chk = { msg: "בתאריך לועזי השנה חשובה: לפיה מחשבים את התאריך העברי של היארצייט. " +
                      "אם השנה ידועה, בוחרים אותה בתיבת השנה. אם לא ידועה - להשאיר כך.", fix: null };

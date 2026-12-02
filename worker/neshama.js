@@ -210,7 +210,13 @@ function thanksHtml(name, niftarim, isFix, isEmpty, total, restoreUrl) {
   // יזכור למי הוא עושה עילוי נשמה, ולכן מייל שמזכיר את השם בלי ההערה מחמיץ
   // בדיוק את מה שבשבילו היא נמסרה. באתר הגלוי היא אינה מופיעה.
   const list = niftarim
+    // תאריך הפטירה ליד כל שם (02.12.2026): זה הפרט שהכי קל לטעות בו, ובלעדיו
+    // אדם שקורא את האישור לא יכול לבדוק שהיארצייט שלו נקלט נכון.
     .map((n) => `<li style="margin:4px 0">${esc(fullName(n))}` +
+      (n.date
+        ? `<div style="font-size:14px;color:#6b655c;margin:2px 0 0">תאריך הפטירה: ` +
+          `${esc(n.date)}${n.year ? " " + esc(n.year) : ""}</div>`
+        : "") +
       (n.notes
         ? `<div style="font-size:14px;color:#6b655c;margin:2px 0 0">${esc(n.notes)}</div>`
         : "") + `</li>`)

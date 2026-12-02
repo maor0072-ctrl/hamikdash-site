@@ -75,7 +75,7 @@
 .back-link{background:none;border:0;color:var(--ink-soft);font-family:inherit;font-size:16px;
   text-decoration:underline;cursor:pointer;padding:0;margin-top:18px}
 /* ---- הטופס החדש (28.10.2026): כרטיס נפטר אחד פעיל, שורות סיכום, ושדה מימין
-   ודוגמה משמאל. חובה = מסגרת עבה וכוכבית; רשות = מסגרת דקה ובהירה. ---- */
+   ודוגמה מתחתיו (מ-02.12.2026). חובה = כוכבית; רשות = "(לא חובה)". ---- */
 @media(max-width:640px){.form-card{padding:16px 12px}}
 .nf-lead{color:var(--ink-soft);font-size:15px;margin:0 0 14px}
 .nf-done{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:9px 14px;
@@ -90,41 +90,38 @@
 .nf-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;
   margin-bottom:10px;box-shadow:var(--shadow)}
 .nf-card h3{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.nf-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;font-size:13px;
-  font-weight:700;color:var(--ink-soft);margin-bottom:2px}
-.nf-cols span:last-child{color:var(--gold-deep)}
 .nf-q{border-top:1px solid var(--line);padding:12px 0}
-.nf-q .lbl{font-weight:700;font-size:17px;display:block;margin-bottom:2px}
+.nf-q .lbl{font-weight:700;font-size:17px;display:block;margin-bottom:6px}
 .nf-opt .lbl{font-weight:500}
 .nf-hint{font-size:15px;color:var(--ink-soft);margin:0 0 6px}
-.nf-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;align-items:stretch}
-.nf-row+.nf-row,.nf-sub{margin-top:8px}
-.nf-in{display:block;width:100%;font-family:inherit;font-size:18px;color:var(--ink);padding:10px;
-  border:3px solid var(--gold-deep);border-radius:8px;background:#fffdf7}
-.nf-opt .nf-in,.nf-in.yr{font-size:17px;padding:8px 9px;border:2px solid #cfc3ad;background:#fff}
-textarea.nf-in{min-height:64px;resize:vertical}
+/* תיבת המילוי מול העיניים (יעקב, 02.12.2026, כלל 49): לבנה עם מסגרת כהה על הכרטיס, הכותרת צמודה
+   מעליה, וההסבר והדוגמה בשורה קטנה מתחתיה. אין מלבן "דוגמה" לצד התיבה - הוא נראה כמו עוד שדה. */
+.nf-row{display:block}
+.nf-row+.nf-row,.nf-sub{margin-top:10px}
+.nf-q>.nf-hint,.nf-sub>.nf-hint{font-size:14px;margin:6px 0 0}
+.nf-exl{font-size:14px;color:var(--ink-soft);margin:4px 0 0}
+.nf-exl .ltr{direction:ltr;unicode-bidi:isolate}
+.nf-in{display:block;width:100%;min-width:0;font-family:inherit;font-size:18px;color:var(--ink);padding:12px 14px;
+  border:2px solid #8a7550;border-radius:10px;background:#fff;min-height:52px;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.nf-in::placeholder{color:#9a907f}
+.nf-in[dir=ltr]{text-align:right}
+textarea.nf-in{min-height:88px;resize:vertical}
+.nf-in:focus{border-color:var(--gold-deep);background:#fffdf7}
 .nf-in:focus,.nf-pick button:focus,.nf-btn:focus{outline:3px solid rgba(176,132,52,.45);outline-offset:1px}
 .req{color:#a3312a;font-weight:800}
 .optl{font-weight:400;font-size:14px;color:var(--ink-soft)}
-.nf-ex{background:var(--cream-warm);border:1px dashed var(--gold);border-radius:8px;padding:6px 8px;
-  font-size:15px;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.nf-ex small{font-size:12px;color:var(--gold-deep);font-weight:700}
-.nf-ex b{font-size:17px}
-.nf-ex ul{margin:2px 0 0;padding:0 16px 0 0;font-size:15px;font-weight:700}
-.nf-ex .ltr{direction:ltr;unicode-bidi:isolate;font-size:14px;text-align:right;white-space:nowrap}
-@media(max-width:699px){.nf-row.sx,.nf-cols.sx{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .nf-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .nf-pick.three{grid-template-columns:1fr 1fr 1fr}
 .nf-pick button{font-family:inherit;font-size:17px;color:var(--ink);padding:10px 4px;line-height:1.3;
   border:3px solid var(--gold-deep);background:#fff;border-radius:8px;cursor:pointer}
 .nf-pick button.on{background:#f6eedc;font-weight:700;box-shadow:inset 0 0 0 2px var(--gold-deep)}
-.nf-opt .nf-pick button{border:2px solid #cfc3ad;font-size:16px}
+.nf-opt .nf-pick button{border:2px solid #8a7550;font-size:16px}
 .nf-opt .nf-pick button.on{border-color:var(--gold-deep);box-shadow:none}
-.nf-dlab{display:grid;grid-template-columns:1fr 1.4fr 1.3fr;gap:5px;font-size:13px;color:var(--ink-soft)}
+.nf-dlab{display:grid;grid-template-columns:1fr 1.4fr 1.3fr;gap:5px;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
 .nf-dlab b{color:var(--gold-deep)}
 .nf-date{display:grid;grid-template-columns:1fr 1.4fr 1.3fr;gap:5px;margin-top:2px}
-.nf-date .nf-in{font-size:16px;padding:9px 4px}
-.nf-in.yr{text-align:right;cursor:pointer;font-size:16px;padding:9px 6px;white-space:nowrap;
+.nf-date .nf-in{font-size:18px;padding:10px 4px}
+.nf-in.yr{text-align:right;cursor:pointer;padding:10px 8px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .nf-yp{margin-top:8px;border:3px solid var(--gold-deep);border-radius:10px;background:#fff;
   box-shadow:0 6px 22px rgba(0,0,0,.18);overflow:hidden}
@@ -134,7 +131,7 @@ textarea.nf-in{min-height:64px;resize:vertical}
 .nf-yp .o2{background:#fff;border-bottom:2px solid var(--gold)}
 .nf-yp .sub{font-size:13px;color:var(--ink-soft);padding:8px 12px 2px}
 .nf-yp .typer{display:flex;gap:6px;padding:4px 12px 8px}
-.nf-yp .typer .nf-in{font-size:18px;padding:8px;border:3px solid var(--gold-deep);background:#fffdf7}
+.nf-yp .typer .nf-in{font-size:18px;padding:8px 12px}
 .nf-yp .typer button{font-family:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:8px;
   border:0;background:var(--gold-deep);color:#fff;cursor:pointer;flex-shrink:0}
 .nf-yp .yerr{padding:0 12px}
@@ -161,7 +158,6 @@ textarea.nf-in{min-height:64px;resize:vertical}
   border:2px solid var(--gold-deep);background:#fff;color:var(--gold-deep);cursor:pointer}
 .nf-btn.main{background:var(--gold-deep);color:#fff}
 .nf-btn:disabled{opacity:.6;cursor:default}
-@media(min-width:700px){.nf-row,.nf-cols{grid-template-columns:1fr 1fr}}
 /* הכותרת העליונה של האתר דביקה, ובנייד היא גבוהה. בלי המרווח הזה גלילה אל
    כרטיס או אל שדה עם שגיאה הייתה נוחתת מתחת לכותרת. */
 .nf-card,.nf-q,.nf-gate,.nf-done{scroll-margin-top:110px}
@@ -189,7 +185,7 @@ textarea.nf-in{min-height:64px;resize:vertical}
       <details class="navdrop"><summary><a href="/tefilot/">שמע רפא ומשאלות</a></summary><ul><li><a href="/refua.html">רפואה ושאר משאלות</a></li><li><a href="/shema.html">שמע ישראל</a></li><li><a href="/tehillim.html">תהילים ישראל</a></li><li><a href="/pidyon-nefesh/">פדיון נפש</a></li><li><a href="/neshama.html">עילוי נשמה</a></li></ul></details>
       <a href="/neshama.html" class="active">עילוי נשמות</a>
       <details class="navdrop"><summary><a href="/chagim/">חגים</a></summary><ul><li><a href="/chagim/yom-kippur/">יום כיפור</a></li><li><a href="/chagim/rosh-hashana/">ראש השנה</a></li><li><a href="/chagim/sukkot/">סוכות תשפ"ז</a></li><li><a href="/chagim/chanukah/">חנוכה</a></li><li><a href="/chagim/pesach/">פסח תשפ"ז</a></li><li><a href="/chagim/tzomot/">צומות ותעניות ציבור</a></li></ul></details>
-      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
+      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/torah/parasha.html">פרשת השבוע מתוך השיעור</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
       <a href="/videos/">שיעורים וסרטונים</a>
       <a href="/contact.html">יצירת קשר</a>
       <a href="/donate.html" class="nav-donate">לתרומה</a>
@@ -319,7 +315,7 @@ textarea.nf-in{min-height:64px;resize:vertical}
     <div class="form-card">
       <div class="step-mark" id="names-step">שלב 1 מתוך 2 · שמות הנפטרים</div>
       <h2 style="font-size:24px;margin-bottom:6px" id="names-title">מסירת שם לעילוי נשמה</h2>
-      <p class="nf-lead">ממלאים נפטר אחד, ומוסיפים עוד כמה שרוצים. בכל שורה: מימין מה שאתם ממלאים, משמאל דוגמה. <span class="req">*</span> = חובה.</p>
+      <p class="nf-lead">ממלאים נפטר אחד, ומוסיפים עוד כמה שרוצים. כותבים בתיבות הלבנות, והדוגמה מופיעה מתחת לכל תיבה. <span class="req">*</span> = חובה.</p>
 
       <div id="prev-on-names"></div>
       <div id="niftarim"></div>
@@ -351,21 +347,23 @@ textarea.nf-in{min-height:64px;resize:vertical}
       <div class="nf-card" style="margin-top:12px">
         <h3>הפרטים שלכם - מי שמוסר את השמות</h3>
         <p class="nf-hint">כדי שנשלח לכם תזכורת ביום חמישי שלפני היארצייט, ותוכלו לתקן את השמות בהמשך. <span class="req">*</span> = חובה.</p>
-        <div class="nf-cols sx"><span>מה שאתם ממלאים</span><span>דוגמה</span></div>
         <div class="nf-q">
           <label class="lbl" for="name">השם שלכם <span class="req">*</span></label>
-          <div class="nf-row sx"><input type="text" class="nf-in" id="name" autocomplete="name" maxlength="120"><div class="nf-ex"><small>לדוגמה</small><b>דוד לוי</b></div></div>
+          <input type="text" class="nf-in" id="name" autocomplete="name" maxlength="120" aria-describedby="ex-name">
+          <p class="nf-exl" id="ex-name">לדוגמה: דוד לוי</p>
           <div class="nf-err" id="err-name"></div>
         </div>
         <div class="nf-q">
           <label class="lbl" for="phone">טלפון נייד <span class="req">*</span></label>
-          <div class="nf-row sx"><input type="tel" class="nf-in" id="phone" autocomplete="tel" inputmode="tel" maxlength="40"><div class="nf-ex"><small>לדוגמה</small><b class="ltr">050-1234567</b></div></div>
+          <input type="tel" class="nf-in" id="phone" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="ex-phone">
+          <p class="nf-exl" id="ex-phone">לדוגמה: <span class="ltr">050-1234567</span></p>
           <div class="nf-err" id="err-phone"></div>
         </div>
         <div class="nf-q">
           <label class="lbl" for="email">דואר אלקטרוני <span class="req">*</span></label>
+          <input type="email" class="nf-in" id="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="160" aria-describedby="ex-email">
           <p class="nf-hint">לכאן תגיע התזכורת לפני כל יארצייט.</p>
-          <div class="nf-row sx"><input type="email" class="nf-in" id="email" autocomplete="email" inputmode="email" maxlength="160"><div class="nf-ex"><small>לדוגמה</small><b class="ltr">dl@gmail.com</b></div></div>
+          <p class="nf-exl" id="ex-email">לדוגמה: <span class="ltr">dl@gmail.com</span></p>
           <div class="nf-err" id="err-email"></div>
         </div>
       </div>
@@ -972,14 +970,16 @@ textarea.nf-in{min-height:64px;resize:vertical}
   }
 
   /* ---------- כרטיס הנפטר: הציור ---------- */
-  function exB(text) { return '<div class="nf-ex"><small>לדוגמה</small><b>' + text + "</b></div>"; }
+  /* הדוגמה היא שורת מלל קטנה מתחת לתיבה, לא מלבן לצדה (02.12.2026). */
+  function exB(text) { return text ? '<p class="nf-exl">לדוגמה: ' + text + "</p>" : ""; }
   function q(id, f, req, label, hint, field, ex, extra) {
+    /* השגיאה צמודה מתחת לתיבה; בשאלת התאריך - אחרי בורר התאריך, שבו היא נמצאת. */
+    var err = '<div class="nf-err" data-err="' + f + '"></div>';
     return '<div class="nf-q' + (req ? "" : " nf-opt") + '" data-q="' + f + '">' +
       '<label class="lbl"' + (id ? ' for="' + id + '"' : "") + ">" + label +
       (req ? ' <span class="req">*</span>' : ' <span class="optl">(לא חובה)</span>') + "</label>" +
-      (hint ? '<p class="nf-hint">' + hint + "</p>" : "") +
-      '<div class="nf-row">' + field + ex + "</div>" + (extra || "") +
-      '<div class="nf-err" data-err="' + f + '"></div></div>';
+      '<div class="nf-row">' + field + "</div>" + (extra ? "" : err) +
+      (hint ? '<p class="nf-hint">' + hint + "</p>" : "") + (ex || "") + (extra ? extra + err : "") + "</div>";
   }
   function pickBtn(act, v, label, on, extra) {
     return '<button type="button" data-act="' + act + '" data-v="' + v + '"' + (extra || "") +
@@ -1023,14 +1023,14 @@ textarea.nf-in{min-height:64px;resize:vertical}
       months = opt("", "חודש", "");
       if (civ) for (i = 1; i <= 12; i++) months += opt(i, CIV_MONTHS[i - 1], s.cm);
       else for (i = 0; i < HEB_MONTH_LIST.length; i++) months += opt(HEB_MONTH_LIST[i], HEB_MONTH_LIST[i], s.hm);
-      h += '<div class="nf-row"><div><div class="nf-dlab"><span>יום</span><span>חודש</span>' +
+      h += '<div class="nf-row"><div class="nf-dlab"><span>יום</span><span>חודש</span>' +
         '<span style="white-space:nowrap">שנה · <b>לא חובה</b></span></div><div class="nf-date">' +
         '<select class="nf-in" id="' + pre + (civ ? "cd" : "hd") + '" data-k="' + (civ ? "cd" : "hd") +
         '" aria-label="יום">' + days + "</select>" +
         '<select class="nf-in" id="' + pre + (civ ? "cm" : "hm") + '" data-k="' + (civ ? "cm" : "hm") +
         '" aria-label="חודש">' + months + "</select>" +
         '<button type="button" class="nf-in yr" data-act="year" aria-expanded="' + (s.ypOpen ? "true" : "false") +
-        '" aria-label="שנת הפטירה, לא חובה">' + esc(yearLabel(s)) + "</button></div></div>" +
+        '" aria-label="שנת הפטירה, לא חובה">' + esc(yearLabel(s)) + "</button></div>" +
         exB(civ ? '<span class="ltr">29.8.2025</span>' : "י" + G2 + "ב תשרי תשפ" + G2 + "ה") + "</div>";
       if (s.ypOpen) h += yearPanel(s);
       if (civ)
@@ -1041,7 +1041,7 @@ textarea.nf-in{min-height:64px;resize:vertical}
           pickBtn("tod", "noon", "אחר הצהריים", s.tod === "noon") +
           pickBtn("tod", "evening", "בערב", s.tod === "evening") +
           pickBtn("tod", "unknown", "לא יודע", s.tod === "unknown") +
-          "</div>" + exB("בערב") + "</div></div>";
+          "</div></div></div>";
       var w = saidWords(s);
       if (w) h += '<p class="nf-said">✓ בחרתם: ' + esc(w) + "</p>";
     }
@@ -1055,7 +1055,6 @@ textarea.nf-in{min-height:64px;resize:vertical}
     return '<div class="nf-card" data-i="' + i + '"><h3><span>' + esc(head) + "</span>" +
       (rm ? '<button type="button" class="nf-link' + (ctx === "edit" ? " del" : "") +
         '" data-act="remove">' + rm + "</button>" : "") + "</h3>" +
-      '<div class="nf-cols"><span>מה שאתם ממלאים</span><span>דוגמה</span></div>' +
       q(pre + "name", "name", true, "השם הפרטי של הנפטר", "אם היו לו שני שמות, כותבים את שניהם. בלי שם משפחה.",
         '<input type="text" class="nf-in n-name" placeholder="רק שם פרטי!" id="' + pre + 'name" data-k="name" maxlength="120" value="' +
         esc(s.name) + '">', exB("יעקב משה")) +
@@ -1065,7 +1064,7 @@ textarea.nf-in{min-height:64px;resize:vertical}
       q("", "gender", true, "נפטר או נפטרת (זכר או נקבה)", "",
         '<div class="nf-pick" role="group" aria-label="נפטר או נפטרת">' +
         pickBtn("gender", "m", "נפטר", s.gender === "m", ' data-f="gender"') +
-        pickBtn("gender", "f", "נפטרת", s.gender === "f") + "</div>", exB("נפטר")) +
+        pickBtn("gender", "f", "נפטרת", s.gender === "f") + "</div>", "") +
       q(pre + "parent", "parent", true, "שם ההורה",
         "אפשר שם האב, שם האם, או שניהם - מה שידוע לכם. רק השם הפרטי.",
         '<input type="text" class="nf-in n-parent" id="' + pre + 'parent" data-k="parent" maxlength="120" value="' +
@@ -1075,14 +1074,13 @@ textarea.nf-in{min-height:64px;resize:vertical}
         pickBtn("cal", "heb", "עברי", s.cal === "heb", ' data-f="date"') +
         pickBtn("cal", "civ", "לועזי", s.cal === "civ") +
         pickBtn("cal", "none", "לא יודע", s.cal === "none") + "</div>",
-        exB("עברי"), dateBlock(s, pre)) +
+        "", dateBlock(s, pre)) +
       q(pre + "rel", "rel", false,
         "קרבת הנפטר למי שממלא את הפרטים, או הערה שתזכיר לכם את הקשר לנפטר",
         "לא מופיע באתר. נועד לכם, כדי שתזכרו בשנה הבאה למי עשיתם עילוי נשמה.",
         '<textarea class="nf-in n-notes" id="' + pre + 'rel" data-k="rel" rows="2" maxlength="360">' +
         esc(s.rel) + "</textarea>",
-        '<div class="nf-ex"><small>דוגמאות</small><ul><li>אבא</li><li>ניצול שואה ערירי</li>' +
-        "<li>סבא של אימא</li></ul></div>") +
+        exB("אבא, ניצול שואה ערירי, סבא של אימא")) +
       '<div class="nf-preview"><small>כך יופיע השם לתפילה</small><b class="pv">' +
       esc(previewName(s)) + "</b></div></div>";
   }

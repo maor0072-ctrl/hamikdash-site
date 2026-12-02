@@ -52,6 +52,31 @@ export function rtlEmail(inner) {
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head>` +
     `<body dir="rtl" style="direction:rtl;text-align:right">${body}</body></html>`;
 }
+// ---------- מייל אחד למסירה אחת (02.12.2026, docs/user-journey-testing.md) ----------
+// מי שמסר באותה הגשה גם לרפואה וגם לשאר משאלות קיבל שני מיילי אישור באותו נושא, כל אחד
+// עם חצי מהשמות. עכשיו הדף שולח את כל המנות חוץ מהאחרונה עם quiet, ואת האחרונה עם
+// also - השמות שכבר התקבלו במנות הקודמות - והמייל היחיד מציג את כולם. also הוא תצוגה
+// בלבד: הוא אינו נשמר ואינו נוגע ברשימה, ולכן אין בו יותר כוח ממה שיש לשדות השמות עצמם.
+export function cleanAlso(raw) {
+  const cut = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+  return (Array.isArray(raw) ? raw : []).slice(0, 60).map((n) => ({
+    name: cut(n && n.name, 120), parent: cut(n && n.parent, 120),
+    gender: (n && n.gender) === "f" ? "f" : (n && n.gender) === "m" ? "m" : "",
+    request: cut(n && n.request, 1500), note: cut(n && n.note, 500),
+    kind: (n && n.kind) === "bakasha" ? "bakasha" : "refua",
+  })).filter((n) => n.name);
+}
+// רשימת השמות במייל למוסר. הבקשה וההערה בשורה משלהן, ולפניהן רווח ממשי: בתצוגת טקסט
+// (תצוגה מקדימה, קורא מסך, ג'ימייל בלי עיצוב) <br> נבלע, והיה יוצא „בן שרההערה:" (02.12.2026).
+export function mailList(items, fullName) {
+  const line = (label, v) => v ? ` <div style="font-size:14px;color:#4a453e">${label}${esc(v)}</div>` : "";
+  return `<ul style="background:#f3ece0;border-right:4px solid #b08434;padding:14px 24px 14px 18px;` +
+    `border-radius:8px;list-style:none;margin:20px 0">` +
+    items.map((n) => `<li style="margin:6px 0">${esc(fullName(n))}` +
+      line("הבקשה: ", n.request) +
+      line("הערה: ", n.note) + `</li>`).join("") + `</ul>`;
+}
+
 function button(href, text, color) {
   return `<a href="${String(href).replace(/&/g, "&amp;")}" style="background:${color || "#b08434"};color:#fff;text-decoration:none;` +
     `padding:12px 24px;border-radius:8px;display:inline-block;font-weight:bold;margin:4px 0 4px 8px">${text}</a>`;
@@ -92,9 +117,21 @@ export function makeRenewal(cfg) {
   const sendingOn = async (env) =>
     env.RENEWAL_SEND === "on" || (kv(env) && (await kv(env).get("cfg:renewal-send")) === "on");
 
+  // קישור עריכה אחד לשני הוורקרים (02.12.2026). עד היום כל וורקר חתם בסוד שלו ושלח קישור
+  // משלו, ומי שמסר לרפואה ולפרנסה קיבל שני מיילים עם שני קישורים - והראשון הציג רק את שמות
+  // הרפואה, כך שהאדם חשב שהשם לפרנסה נמחק. EDIT_LINK_SECRET משותף לשני הוורקרים, הקישור
+  // הוא ?edit=all, והדף טוען בו את השמות משני השרתים. קישורים ישנים (?edit=refua|bakasha,
+  // חתומים בסוד של הוורקר) ממשיכים לעבוד.
   async function editUrlFor(env, o) {
+    if (env.EDIT_LINK_SECRET)
+      return `${SITE}/refua.html?edit=all&o=${o}&s=${await hmac(env.EDIT_LINK_SECRET, "edit:" + o)}`;
     if (!secret(env)) return "";
     return `${SITE}/refua.html?edit=${cfg.kind}&o=${o}&s=${await hmac(secret(env), "edit:" + o)}`;
+  }
+  async function editSigOk(env, o, s) {
+    if (!o || !s) return false;
+    if (secret(env) && s === (await hmac(secret(env), "edit:" + o))) return true;
+    return !!env.EDIT_LINK_SECRET && s === (await hmac(env.EDIT_LINK_SECRET, "edit:" + o));
   }
   async function renewUrl(env, o, a) {
     return `${cfg.self}/renew?o=${o}&a=${a}&s=${await hmac(secret(env), "renew:" + o)}`;
@@ -329,6 +366,16 @@ export function makeRenewal(cfg) {
       if (sentToday >= 300) return ok();
       let rec = null;
       try { rec = JSON.parse((await kv(env).get("sub:" + o)) || "null"); } catch (e) { rec = null; }
+      // קישור משותף: הדף שולח בקשה לוורקר אחד בלבד, והוא בודק גם את הרשימה של הוורקר השני
+      // (קישור KV לקריאה, cfg.otherKv). מי שמסר רק לפרנסה מקבל את הקישור גם מכאן.
+      const shared = !!env.EDIT_LINK_SECRET;
+      if (shared && (!rec || !names(rec).length) && cfg.otherKv && env[cfg.otherKv.kvName]) {
+        try {
+          const other = JSON.parse((await env[cfg.otherKv.kvName].get("sub:" + o)) || "null");
+          const list = other && Array.isArray(other[cfg.otherKv.field]) ? other[cfg.otherKv.field] : [];
+          if (other && list.length) rec = Object.assign({}, other, { [cfg.field]: list });
+        } catch (e) { /* רשומה פגומה בוורקר השני - כאילו אין */ }
+      }
       // בלי רשומה אין שליחת מייל, והתשובה הייתה חוזרת מהר יותר וחושפת שהכתובת אינה ברשימה.
       // השהיה בטווח זמן השליחה מטשטשת את ההבדל (ממצא קודקס, 30.11.2026).
       if (!rec || !names(rec).length || !rec.email) {
@@ -340,10 +387,12 @@ export function makeRenewal(cfg) {
       const edit = await editUrlFor(env, o);
       await cfg.sendMail(env, {
         to: rec.email, replyTo: cfg.replyTo,
-        subject: "קישור לתיקון ולהסרה - " + T.list,
+        subject: shared ? "קישור לתיקון ולהסרה - רפואה ושאר משאלות" : "קישור לתיקון ולהסרה - " + T.list,
         html: rtlEmail(WRAP +
           `<p>שלום ${esc(rec.name || "")},</p>` +
-          `<p>ביקשתם באתר לתקן או להסיר את ${T.what} שמסרתם ל${T.list}. בקישור הזה אפשר לתקן שם, להוסיף שם או להסיר שם:</p>` +
+          (shared
+            ? `<p>ביקשתם באתר לתקן או להסיר שמות שמסרתם, לרפואה ולשאר משאלות. בקישור הזה מופיעים כל השמות שמסרתם, ואפשר לתקן שם, להוסיף שם או להסיר שם:</p>`
+            : `<p>ביקשתם באתר לתקן או להסיר את ${T.what} שמסרתם ל${T.list}. בקישור הזה אפשר לתקן שם, להוסיף שם או להסיר שם:</p>`) +
           `<p>${button(edit, "לתיקון ולהסרה")}</p>` +
           `<p style="font-size:14px;color:#4a453e">הקישור אישי, ופותח את הרשימה שלכם מכל מכשיר. לא ביקשתם? אפשר להתעלם מהמייל, ושום דבר לא ישתנה.</p>` +
           SIGN + `</div>`),
@@ -354,7 +403,7 @@ export function makeRenewal(cfg) {
     // GET /mine?o=&s= - השמות של המוסר, לקישור העריכה האישי.
     if (p === "/mine") {
       const o = url.searchParams.get("o") || "", s = url.searchParams.get("s") || "";
-      if (!o || s !== (await hmac(secret(env), "edit:" + o)))
+      if (!(await editSigOk(env, o, s)))
         return new Response("bad link", { status: 403, headers });
       let rec = null;
       try { rec = JSON.parse((await kv(env).get("sub:" + o)) || "null"); } catch (e) { rec = null; }
@@ -507,7 +556,7 @@ export function makeRenewal(cfg) {
   async function checkEdit(env, email, o, s) {
     if (!secret(env) || !o || !s) return false;
     if (o !== (await ownerKeyOf(String(email || "").trim()))) return false;
-    return s === (await hmac(secret(env), "edit:" + o));
+    return editSigOk(env, o, s);
   }
 
   async function clearSubmitter(env, o) {

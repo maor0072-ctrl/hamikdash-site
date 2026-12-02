@@ -90,7 +90,7 @@
       <details class="navdrop active"><summary><a href="/tefilot/">שמע רפא ומשאלות</a></summary><ul><li><a href="/refua.html">רפואה ושאר משאלות</a></li><li><a href="/shema.html">שמע ישראל</a></li><li><a href="/tehillim.html">תהילים ישראל</a></li><li><a href="/pidyon-nefesh/">פדיון נפש</a></li><li><a href="/neshama.html">עילוי נשמה</a></li></ul></details>
       <a href="/neshama.html">עילוי נשמות</a>
       <details class="navdrop"><summary><a href="/chagim/">חגים</a></summary><ul><li><a href="/chagim/yom-kippur/">יום כיפור</a></li><li><a href="/chagim/rosh-hashana/">ראש השנה</a></li><li><a href="/chagim/sukkot/">סוכות תשפ"ז</a></li><li><a href="/chagim/chanukah/">חנוכה</a></li><li><a href="/chagim/pesach/">פסח תשפ"ז</a></li><li><a href="/chagim/tzomot/">צומות ותעניות ציבור</a></li></ul></details>
-      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
+      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/torah/parasha.html">פרשת השבוע מתוך השיעור</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
       <a href="/videos/">שיעורים וסרטונים</a>
       <a href="/contact.html">יצירת קשר</a>
       <a href="/donate.html" class="nav-donate">לתרומה</a>
@@ -261,7 +261,9 @@
   async function sendLink(){if(busy)return;const email=String($('link-email')?.value||'').trim();link.email=email;
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){notify(TEXT.badEmail,true);$('link-email')?.focus();return;}
     busy=true;notify(TEXT.linkSending);
-    const results=await Promise.allSettled(KINDS.map(async k=>{const r=await apiFetch(k,'/send-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,website:$('link-website')?.value||''})});if(!r.ok)throw new Error(String(r.status));}));
+    /* בקשה אחת, לשרת אחד (02.12.2026): הוא בודק את שתי הרשימות ושולח מייל אחד עם קישור אחד לכל השמות.
+       עד כאן נשלחו שני מיילים עם שני קישורים, והראשון לא הציג את השם שנמסר לפרנסה. */
+    const results=await Promise.allSettled(['refua'].map(async k=>{const r=await apiFetch(k,'/send-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,website:$('link-website')?.value||''})});if(!r.ok)throw new Error(String(r.status));}));
     busy=false;
     if(results.every(r=>r.status==='fulfilled')){link.sent=format(TEXT.linkSent,{email:'⁨'+email+'⁩'});message='';render();}
     else notify(TEXT.linkFail,true);}
@@ -411,6 +413,12 @@
     try{while(state.jobs.length){const job=state.jobs[0],api=API[job.kind];
       const payload={name:state.me.name.trim(),phone:String(state.me.phone||'').trim(),email:state.me.email.trim(),website:state.website||''};
       if(job.correction){payload.kind='correction';const t=tokFor(job.kind);if(t){payload.o=t.o;payload.s=t.s;}}payload[api.field]=job.entries.map(wire);
+      /* מייל אחד להגשה אחת (02.12.2026): כל מנה חוץ מהאחרונה בלי מייל למוסר, והאחרונה מצרפת לתצוגה את מה שכבר התקבל. */
+      /* בתיקון מצורפים גם השמות של הרשימה שלא נגעו בה, כדי שהמייל יציג את כל מה שנשאר ולא יאמר „הוסרו כל השמות" כשברשימה השנייה יש עוד (ממצא קודקס). */
+      if(state.jobs.length>1)payload.quiet=true;else{const also=state.mode==='edit'
+          ?state.done.filter(n=>n.type===job.kind).map(n=>({...wire(n),kind:n.type})).concat(KINDS.filter(k=>k!==job.kind&&String(cache[k].me?.email||'').toLowerCase()===payload.email.toLowerCase()).flatMap(k=>cache[k].names.map(n=>({...wire({...blank(),...n,type:k}),kind:k}))))
+          :state.done.map(n=>({...wire(n),kind:n.type}));
+        if(also.length)payload.also=also;}
       const response=await apiFetch(job.kind,'',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       if(!response.ok){const error=new Error(String(response.status));error.status=response.status;throw error;}
       const sent=job.entries.map(wire);cache[job.kind].names=job.correction?sent:mergeNames(cache[job.kind].names,sent);cache[job.kind].me={...state.me};
@@ -490,6 +498,16 @@
   /* קישור העריכה האישי מהמייל (5.11.2026): ?edit=refua|bakasha&o=&s= - השמות נשלפים מהשרת לפי
      קישור חתום, ולכן העריכה עובדת מכל מכשיר. הפרמטרים נמחקים מהכתובת מיד, כדי שלא יעברו הלאה בשיתוף. */
   {const qp=new URLSearchParams(location.search),ek=qp.get('edit');
+    /* ?edit=all (02.12.2026) - קישור אחד ששני השרתים מכירים: השמות נטענים משניהם ונפתחת עריכה אחת לכולם. */
+    if(!state.jobs&&ek==='all'&&qp.get('o')&&qp.get('s')){const o=qp.get('o'),s=qp.get('s');
+      try{history.replaceState(null,'',location.pathname);}catch(e){}
+      message=TEXT.loadingMine;messageError=false;render();app.scrollIntoView({block:'start'});
+      Promise.allSettled(KINDS.map(k=>apiFetch(k,'/mine?o='+encodeURIComponent(o)+'&s='+encodeURIComponent(s),{cache:'no-store'}).then(r=>{if(r.status===404)return {me:null,names:[]};if(!r.ok)throw new Error(String(r.status));return r.json();})))
+        .then(rs=>{if(rs.some(r=>r.status==='rejected')){message=TEXT.mineFail;messageError=true;render();return;}
+          KINDS.forEach((k,i)=>{const d=rs[i].value;write(API[k].tok,{o,s});cache[k]={me:d.me||null,names:Array.isArray(d.names)?d.names:[]};write(API[k].names,cache[k].names);write(API[k].me,cache[k].me);});
+          if(!KINDS.some(k=>cache[k].names.length)){message=TEXT.mineEmpty;messageError=false;render();return;}
+          message='';startEdit(KINDS);app.scrollIntoView({block:'start'});});
+      return;}
     if(!state.jobs&&(ek==='refua'||ek==='bakasha')&&qp.get('o')&&qp.get('s')){
       try{history.replaceState(null,'',location.pathname);}catch(e){}
       message=TEXT.loadingMine;messageError=false;render();app.scrollIntoView({block:'start'});

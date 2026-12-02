@@ -1,4 +1,4 @@
-import { makeRenewal } from "./renewal.js";
+import { makeRenewal, cleanAlso, mailList } from "./renewal.js";
 // hamikdash-tefilot - צד השרת של דף „תפילות ושירותים" ב-hamikdash.co.il.
 //
 // זה **שירות ולא דף צומת**, בהכרעת יעקב מ-12.10.2026 שהפכה את ההמלצה: הדף
@@ -278,13 +278,14 @@ function ownerNoticeHtml(req, bakashot, isFix, isEmpty) {
   );
 }
 
-function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl) {
+// also - השמות שהתקבלו באותה הגשה בוורקר השני (cleanAlso ב-renewal.js). המייל הזה הוא
+// היחיד שהמוסר מקבל על ההגשה, ולכן הוא מציג את כל השמות (02.12.2026).
+function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl, also) {
   // קישור העריכה האישי פותח את השמות מהשרת בכל מכשיר; ?edit=1 הוא גיבוי למכשיר המקורי.
   const EDIT = editUrl || EDIT_PAGE;
-  const list = bakashot
-    .map((n) => `<li style="margin:4px 0">${esc(fullName(n))}` +
-      (n.note ? `<br><span style="font-size:14px;color:#4a453e">הערה: ${esc(n.note)}</span>` : "") + `</li>`)
-    .join("");
+  const extra = also || [];
+  const all = bakashot.map((n) => Object.assign({ kind: "bakasha" }, n)).concat(extra);
+  const mixed = extra.some((n) => n.kind !== "bakasha");
   const h = (t) => `<p style="margin:22px 0 6px"><b>${t}</b></p>`;
 
   // ההסברים המלאים נשלחים **רק במסירה ראשונה**. מי שתיקן שם או הסיר שמות
@@ -295,14 +296,21 @@ function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl) {
     moreInfoEmail() +
     `<p style="margin-top:22px">יש לכם בשורה טובה? נשמח לשמוע בוואטסאפ, ` +
     `<a href="https://wa.me/972528395189" style="color:#8a6a1f">052-8395189</a>.</p>` +
-    h("אם הפרטים לא מדויקים.") +
-    // תיקון נעשה באתר בידי המוסר עצמו, לא בתשובה למייל (הוראת יעקב 5.11.2026).
-    `<p>אפשר לתקן את השמות בעצמכם, באתר, בכל עת:</p>` +
+    "";
+
+  // קישור התיקון מיד אחרי רשימת השמות (02.12.2026). עד כאן הוא ישב בתחתית, אחרי כפתור
+  // התהילים וכל מלל ההסבר, ומי שראה טעות בשם לא מצא איך לתקן אותה.
+  // תיקון נעשה באתר בידי המוסר עצמו, לא בתשובה למייל (הוראת יעקב 5.11.2026).
+  const fixBox = isEmpty ? "" :
+    `<p>טעות באחד השמות? אפשר לתקן, להוסיף או להסיר בעצמכם, באתר, בכל עת:</p>` +
     emailButton(EDIT, "לשינוי השמות שמסרתם");
 
-  const removeLine = removeUrl && !isEmpty
+  // קישור ההסרה בלחיצה אחת מסיר רק את הרשימה של הוורקר הזה. במייל משולב הוא היה משאיר
+  // את השמות של הרשימה השנייה, ולכן שם ההסרה עוברת דרך קישור התיקון, שמציג את כולם.
+  const removeHref = mixed ? EDIT : removeUrl;
+  const removeLine = removeHref && !isEmpty
     ? `<p style="font-size:14px;color:#4a453e">להסרת השמות מהרשימה, ` +
-      `<a href="${removeUrl}" style="color:#8a6a1f">לחצו כאן</a>.</p>`
+      `<a href="${removeHref}" style="color:#8a6a1f">לחצו כאן</a>.</p>`
     : "";
 
   return (
@@ -314,14 +322,9 @@ function thanksHtml(name, bakashot, isFix, isEmpty, removeUrl, editUrl) {
       : isFix
       ? `<p>התיקון התקבל. זו הרשימה המעודכנת, והיא מחליפה את הקודמת:</p>`
       : `<p>קיבלנו את בקשתך, והשמות והבקשות נמסרו לאברכי הכולל.</p>`) +
-    (isEmpty ? "" :
-      `<ul style="background:#f3ece0;border-right:4px solid #b08434;padding:14px 24px 14px 18px;` +
-      `border-radius:8px;list-style:none;margin:20px 0">${list}</ul>`) +
+    (isEmpty ? "" : mailList(all, fullName)) +
+    fixBox +
     explain +
-    (isFix
-      ? `<p>אם משהו בפרטים לא מדויק, אפשר לתקן בעצמכם באתר: ` +
-        `<a href="${EDIT}" style="color:#8a6a1f">לשינוי השמות שמסרתם</a>.</p>`
-      : "") +
     `<hr style="border:0;border-top:1px solid #e5ddd0;margin:28px 0">` +
     `<p>מה שמחזיק את הכולל הוא אנשים שנותנים בקביעות. אם רצונך לקחת חלק, כל סכום עוזר, ` +
     `וכל שקל הולך ממש לקודש הקודשים.</p>` +
@@ -457,6 +460,8 @@ const RENEW = makeRenewal({
   kind: "bakasha", field: "bakashot", kvName: "TEFILOT", secretName: "TEFILOT_TOKEN_SECRET",
   self: SELF, publicKey: KV_KEY, sendMail, fullName, ownerTo: TO,
   replyTo: REPLY_TO_OWNER, donate: DONATE, keva: KEVA,
+  // הרשימה של הוורקר השני, לקריאה בלבד: /send-link שולח קישור אחד לכל השמות (02.12.2026).
+  otherKv: { kvName: "REFUA", field: "cholim" },
 });
 
 export default {
@@ -615,6 +620,10 @@ export default {
         return new Response("incomplete bakasha", { status: 400, headers });
     }
 
+    const also = cleanAlso(d.also);
+    // quiet: מנה שאינה האחרונה בהגשה - בלי מייל למוסר; המנה האחרונה שולחת מייל אחד עם הכל.
+    // ההודעה ליעקב נשלחת בכל מנה, כי היא הרשומה של מה שנכנס לרשימה הגלויה.
+    const quiet = d.quiet === true;
     const isEmpty = isFix && !bakashot.length;
     const req = {
       name: String(d.name).trim().slice(0, 120),
@@ -644,13 +653,14 @@ export default {
       console.log("kv write failed", String(e).slice(0, 200));
     }
 
-    await sendMail(env, {
+    const emptyAll = isEmpty && !also.length;
+    if (!quiet) await sendMail(env, {
       to: req.email,
       replyTo: REPLY_TO_OWNER,
-      subject: isEmpty ? "השמות הוסרו מרשימת רפואה ושאר משאלות"
+      subject: emptyAll ? "השמות הוסרו מרשימת רפואה ושאר משאלות"
              : isFix ? "הרשימה עודכנה" : "קיבלנו את השמות - רפואה ושאר משאלות",
-      html: rtlEmail(thanksHtml(req.name, bakashot, isFix, isEmpty, await removeUrlFor(env, ownerKey),
-        await RENEW.editUrlFor(env, ownerKey))),
+      html: rtlEmail(thanksHtml(req.name, bakashot, isFix, emptyAll, await removeUrlFor(env, ownerKey),
+        await RENEW.editUrlFor(env, ownerKey), also)),
     });
 
     return new Response("ok", { status: 200, headers });

@@ -17,11 +17,12 @@
 .field{ margin-bottom:16px; }
 .field label{ display:block; font-weight:700; margin-bottom:6px; font-size:16px; }
 .field .hint{ display:block; font-weight:400; color:var(--ink-soft); font-size:14px;
-  margin-top:2px; }
-.field input{ width:100%; font-family:inherit; font-size:17px; color:var(--ink);
-  background:var(--cream); border:1px solid var(--line); border-radius:8px;
+  margin-top:6px; }
+.field input{ width:100%; font-family:inherit; font-size:18px; color:var(--ink);
+  background:#fff; border:2px solid #8a7550; border-radius:10px; min-height:52px;
   padding:11px 13px; transition:border-color .15s,background .15s; }
-.field input:focus{ outline:0; border-color:var(--gold); background:var(--white); }
+/* תיבת המילוי מול העיניים - לבנה עם מסגרת כהה, לא שמנת על לבן (יעקב, 02.12.2026; docs/user-journey-testing.md) */
+.field input:focus{ outline:0; border-color:var(--gold-deep,#8a6524); background:#fffdf7; }
 .row-2{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
 @media(max-width:680px){ .row-2{ grid-template-columns:1fr; } }
 .hp{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -123,17 +124,15 @@
         </div>
 
         <div class="field">
-          <label for="phone">טלפון נייד
-            <span class="hint">אותו מספר שתמלאו בדף התרומה - לפיו נדע שהפדיון התקבל.</span>
-          </label>
-          <input type="tel" id="phone" inputmode="tel" autocomplete="tel">
+          <label for="phone">טלפון נייד</label>
+            <input type="tel" id="phone" inputmode="tel" autocomplete="tel" aria-describedby="hint-phone">
+            <span class="hint" id="hint-phone">אותו מספר שתמלאו בדף התרומה - לפיו נדע שהפדיון התקבל.</span>
         </div>
 
         <div class="field">
-          <label for="email">דואר אלקטרוני
-            <span class="hint">לשם יישלח הקישור למסירת השמות.</span>
-          </label>
-          <input type="email" id="email" inputmode="email" autocomplete="email">
+          <label for="email">דואר אלקטרוני</label>
+            <input type="email" id="email" inputmode="email" autocomplete="email" aria-describedby="hint-email">
+            <span class="hint" id="hint-email">לשם יישלח הקישור למסירת השמות.</span>
         </div>
 
         <div class="hp" aria-hidden="true">

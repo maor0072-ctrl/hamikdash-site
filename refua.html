@@ -158,21 +158,25 @@
 <p id="app-message" class="form-msg" role="status" aria-live="polite"></p>
 </div></div></section>
 <style>
-.prayer-app{padding:28px 0}.prayer-app *{box-sizing:border-box}.prayer-app [hidden]{display:none!important}
+.prayer-app{padding:28px 0;scroll-margin-top:112px}.prayer-app *{box-sizing:border-box}.prayer-app [hidden]{display:none!important}
 .prayer-app .form-card{max-width:800px}.prayer-app h2{font-size:1.5rem;margin:4px 0 16px}.prayer-app h3{color:var(--gold-deep);font-size:1.1rem;margin:0 0 16px}
 .prayer-app .q{margin:0 0 20px;border:0;padding:0;min-width:0}.prayer-app label,.prayer-app legend{font-weight:700;font-size:1rem;padding:0;margin-bottom:4px}
 .prayer-app .hint{color:var(--ink-soft);font-size:.9rem;margin:2px 0 7px}.prayer-app .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
-.prayer-app .pair>*{min-width:0}.prayer-app input,.prayer-app select,.prayer-app textarea{width:100%;min-width:0;font:inherit;font-size:1.0625rem;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--ink)}
+.prayer-app .pair>*{min-width:0}.prayer-app input,.prayer-app select,.prayer-app textarea{width:100%;min-width:0;font:inherit;font-size:1.125rem;background:#fff;border:2px solid #8a7550;border-radius:10px;padding:12px 14px;min-height:52px;color:var(--ink);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+/* תיבת המילוי מול העיניים (יעקב, 02.12.2026): לבנה עם מסגרת כהה על הכרטיס, הכותרת צמודה מעליה, וההסבר והדוגמה מתחתיה. */
+.prayer-app input::placeholder,.prayer-app textarea::placeholder{color:#9a907f}.prayer-app input:focus,.prayer-app textarea:focus,.prayer-app select:focus{border-color:var(--gold-deep);background:#fffdf7}
+.prayer-app label,.prayer-app legend{display:block;font-size:1.0625rem;margin-bottom:6px}.prayer-app .q .hint{margin:6px 0 0}.prayer-app p.example{margin:4px 0 0;padding:0;border:0;background:none;font-size:.875rem;color:var(--ink-soft)}
+.prayer-app .counter{font-size:.8rem;color:var(--ink-soft);margin-top:4px}.prayer-app .edit-lead{background:#fff;border-right:4px solid var(--gold-deep);padding:10px 14px;border-radius:8px;margin:0 0 14px;font-weight:600}
 .prayer-app textarea{resize:vertical;min-height:7em}.prayer-app .example{padding:8px;border:1px dashed var(--gold);background:var(--cream-warm);border-radius:8px;overflow-wrap:break-word;word-break:normal;font-size:15px;line-height:1.35;align-self:start}
 .prayer-app .example small{display:block;color:var(--gold-deep)}.prayer-app .example b{font-weight:500}.prayer-app .public-box{border:1px solid var(--line);background:var(--white);border-radius:10px;padding:14px 16px;margin:12px 0}.prayer-app .public-box h3{font-size:18px;color:var(--gold-deep);margin:0 0 8px}.prayer-app .example b.ltr{display:block;text-align:right;white-space:nowrap;font-size:12.5px;letter-spacing:-.2px}.prayer-app .segments{display:flex;gap:8px;flex-wrap:wrap}
 .prayer-app .choice{position:relative;flex:1;min-width:0;margin:0}.prayer-app .choice input{position:absolute;width:1px;height:1px;opacity:0}
-.prayer-app .choice span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 8px;border:2px solid var(--line);border-radius:8px;background:var(--cream);cursor:pointer;overflow-wrap:anywhere}
+.prayer-app .choice span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 8px;border:2px solid #8a7550;border-radius:10px;background:#fff;cursor:pointer;overflow-wrap:anywhere}
 .prayer-app .choice input:checked+span{background:var(--gold-deep);color:#fff;border-color:var(--gold-deep)}.prayer-app .choice input:focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
 .prayer-app input:focus-visible,.prayer-app textarea:focus-visible,.prayer-app select:focus-visible,.prayer-app button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .prayer-app .active-card{border:2px solid var(--gold);border-radius:12px;padding:18px;margin:16px 0;background:var(--white)}
 .prayer-app .summary-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);background:var(--white);border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
 .prayer-app .row-actions{display:flex;gap:16px;flex-wrap:wrap}.prayer-app .text-button{border:0;background:none;padding:5px;color:var(--gold-deep);font:inherit;text-decoration:underline;cursor:pointer}
-.prayer-app .quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.prayer-app .quick button{font:inherit;font-size:.875rem;border:1px solid var(--line);background:var(--cream-warm);color:var(--ink);padding:6px 10px;border-radius:20px;cursor:pointer}
+.prayer-app .quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.prayer-app .quick button{font:inherit;font-size:.875rem;border:1px solid var(--gold-deep);background:#fff;color:var(--gold-deep);padding:6px 10px;border-radius:20px;cursor:pointer}
 .prayer-app .privacy{background:#eef3ec;padding:9px;border-radius:6px;font-size:.9rem;color:#2f4a2c}.prayer-app .counter{text-align:end;font-size:.85rem;color:var(--ink-soft)}
 .prayer-app .preview{padding:12px;background:var(--cream-warm);border-right:4px solid var(--gold);border-radius:6px;margin:18px 0}.prayer-app .preview strong{display:block;font-size:1.2rem}
 .prayer-app .field-error{color:#912c23;font-size:.9rem;min-height:0;margin-top:5px}.prayer-app [aria-invalid=true]{border-color:#912c23}.prayer-app .actions .btn{white-space:normal;font:inherit;cursor:pointer;min-height:48px}
@@ -205,7 +209,9 @@
     relations:['אב','אם','בעל','אישה','בן','בת','אח','אחות','סב','סבתא','דוד','דודה','קרוב משפחה','קרובת משפחה','חבר','חברה','רב','אחר'], self:'אני עצמי', fallbackRelation:'אחר',
     example:'דוגמה', examples:{name:'אברהם',gender:'בן',parent:'שרה',type:'רפואה שלמה',request:'להצלחה בלימודים',relation:'אבא',meName:'דוד לוי',phone:'050-1234567',email:'dl@gmail.com'},
     preview:'כך יוזכר בתפילה:', missingName:'[השם?]', missingGender:'[בן או בת?]', missingParent:'[שם ההורה?]',
-    add:'שמירת השם והוספת שם נוסף', next:'המשך לפרטים שלכם', fix:'תיקון', remove:'הסרה',
+    add:'הוספת שם נוסף', addOnly:'הוספת שם', next:'המשך לפרטים שלכם', nextEdit:'המשך לשמירת השינויים',
+    editStep:'תיקון השמות שמסרתם', editTitle:'השמות שלכם', editLead:'אלה השמות שמסרתם. אפשר לתקן שם, להסיר שם או להוסיף שם, ובסוף ללחוץ "המשך לשמירת השינויים".',
+    saveFix:'שמירת התיקון', quickLead:'או ללחוץ על אחת מהבקשות:', fixSaved:'התיקון נשמר ברשימה. כדי שייכנס לתפילה, בסוף ללחוץ "המשך לשמירת השינויים".', fixSavedNew:'התיקון נשמר. בסוף ללחוץ "המשך לפרטים שלכם" ו"מסירת השמות לכולל".', confirmRemove:'להסיר את "{name}" מהרשימה?', fix:'תיקון', remove:'הסרה',
     me:'הפרטים שלכם', meHint:'נדרשים השם שלכם ומייל. לכתובת המייל יישלח אישור שהשמות התקבלו, ובו קישור לתיקון ולהסרה.', meName:'השם שלכם', phone:'טלפון נייד (לא חובה)',email:'מייל', emailHint:'לשם יישלח האישור',
     back:'חזרה לשמות', home:'חזרה', send:'מסירת השמות לכולל', saveChanges:'שמירת השינויים', retry:'לנסות שוב', sending:'השמות נשלחים...',
     received:'השמות התקבלו', receivedText:'מעכשיו ואילך, התפילות של כל השותפים בפרויקט יהיו גם למילוי המשאלות שמסרתם. וזאת בנוסף לתפילות של הלומדים בכולל שלנו, לזכות הלימוד ולזכות זיכוי הרבים. למייל שמסרתם אמור להגיע אישור, ובו קישור לתיקון השמות ולהסרתם. אם הוא לא מופיע בתיבה, כדאי לבדוק גם בתיקיית הספאם.', yourNames:'השמות שמסרתם:', corrected:'השינויים התקבלו', correctedText:'הרשימה המעודכנת אצלנו, והיא מחליפה את הקודמת. למייל שמסרתם אמור להגיע אישור.', removedAll:'השמות שסימנתם הוסרו מהרשימה', removedAllText:'למייל שמסרתם אמור להגיע אישור. אם תצטרכו שוב, הדף כאן.', newNames:'מסירת שמות נוספים',
@@ -257,7 +263,7 @@
     busy=true;notify(TEXT.linkSending);
     const results=await Promise.allSettled(KINDS.map(async k=>{const r=await apiFetch(k,'/send-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,website:$('link-website')?.value||''})});if(!r.ok)throw new Error(String(r.status));}));
     busy=false;
-    if(results.every(r=>r.status==='fulfilled')){link.sent=format(TEXT.linkSent,{email});message='';render();}
+    if(results.every(r=>r.status==='fulfilled')){link.sent=format(TEXT.linkSent,{email:'⁨'+email+'⁩'});message='';render();}
     else notify(TEXT.linkFail,true);}
   function linkBox(){if(!link)return '';
     if(link.sent)return '<div id="link-box" class="note-box"><p>'+esc(link.sent)+'</p></div>';
@@ -270,12 +276,14 @@
     if(/^(בן|בת|ב"ר|בר)\s/.test(parent))return [name,parent].filter(Boolean).join(' ');
     return [name||(preview?TEXT.missingName:''),n.gender==='m'?TEXT.son:n.gender==='f'?TEXT.daughter:preview?TEXT.missingGender:'',parent||(preview?TEXT.missingParent:'')].filter(Boolean).join(' ');}
   function wire(n){const out={name:n.name.trim(),parent:n.parent.trim(),relation:(n.relation||'').trim()||TEXT.fallbackRelation,gender:n.gender};if(n.type==='bakasha')out.request=(n.request||'').trim();const note=(n.note||'').trim();if(note)out.note=note;return out;}
-  function example(value){var ltr=/^[ -~]+$/.test(String(value));return '<div class="example"><small>'+esc(TEXT.example)+'</small><b'+(ltr?' dir="ltr" class="ltr"':'')+'>'+esc(value)+'</b></div>';}
+  /* דוגמה היא שורה קטנה מתחת לתיבה, לעולם לא מלבן לצדה (יעקב, 02.12.2026): המלבן נראה כמו עוד שדה,
+     וליד בן/בת כמו אפשרות שלישית. docs/user-journey-testing.md */
+  function example(value,id){var ltr=/^[ -~]+$/.test(String(value));return '<p class="example"'+(id?' id="'+id+'"':'')+'>'+esc(TEXT.example)+': <bdi'+(ltr?' dir="ltr"':'')+'>'+esc(value)+'</bdi></p>';}
   function button(action,text,extra='',ghost=false){return '<button type="button" class="btn'+(ghost?' btn-ghost':'')+'" data-action="'+action+'" '+extra+'>'+esc(text)+'</button>';}
   function inputRow(key,label,value,sample,options={}){const id='field-'+key;
-    return '<div class="q"><label for="'+id+'">'+esc(label)+(options.required===false?'':esc(TEXT.required))+'</label>'+(options.hint?'<p class="hint">'+esc(options.hint)+'</p>':'')+
-      '<div class="pair"><div><input id="'+id+'" data-field="'+key+'" type="'+(options.type||'text')+'" value="'+esc(value)+'" '+(options.autocomplete?'autocomplete="'+options.autocomplete+'" ':'')+(options.dir?'dir="ltr" ':'')+(options.placeholder?'placeholder="'+esc(options.placeholder)+'" ':'')+'aria-describedby="error-'+key+'" '+(options.readonly?'readonly ':'')+'><div class="field-error" id="error-'+key+'" aria-live="polite"></div></div>'+example(sample)+'</div></div>';}
-  function radios(key,label,hint,choices,value,sample){return '<fieldset class="q"><legend>'+esc(label+TEXT.required)+'</legend>'+(hint?'<p class="hint">'+esc(hint)+'</p>':'')+'<div'+(sample?' class="pair"':'')+'><div><div class="segments">'+choices.map(([v,t,sub])=>'<label class="choice"><input id="field-'+key+'-'+v+'" type="radio" name="'+key+'" data-field="'+key+'" value="'+v+'" '+(v===value?'checked ':'')+'aria-describedby="error-'+key+'"><span>'+esc(t)+(sub?'<small class="choice-sub">'+esc(sub)+'</small>':'')+'</span></label>').join('')+'</div><div class="field-error" id="error-'+key+'" aria-live="polite"></div></div>'+(sample?example(sample):'')+'</div></fieldset>';}
+    return '<div class="q"><label for="'+id+'">'+esc(label)+(options.required===false?'':esc(TEXT.required))+'</label>'+
+      '<div><div><input id="'+id+'" data-field="'+key+'" type="'+(options.type||'text')+'" value="'+esc(value)+'" '+(options.autocomplete?'autocomplete="'+options.autocomplete+'" ':'')+(options.dir?'dir="ltr" ':'')+(options.placeholder?'placeholder="'+esc(options.placeholder)+'" ':'')+'aria-describedby="error-'+key+(options.hint?' hint-'+key:'')+(sample?' ex-'+key:'')+'" '+(options.readonly?'readonly ':'')+'><div class="field-error" id="error-'+key+'" aria-live="polite"></div></div>'+(options.hint?'<p class="hint" id="hint-'+key+'">'+esc(options.hint)+'</p>':'')+(sample?example(sample,'ex-'+key):'')+'</div></div>';}
+  function radios(key,label,hint,choices,value,sample){return '<fieldset class="q"><legend>'+esc(label+TEXT.required)+'</legend><div><div><div class="segments">'+choices.map(([v,t,sub])=>'<label class="choice"><input id="field-'+key+'-'+v+'" type="radio" name="'+key+'" data-field="'+key+'" value="'+v+'" '+(v===value?'checked ':'')+'aria-describedby="error-'+key+(hint?' hint-'+key:'')+'"><span>'+esc(t)+(sub?'<small class="choice-sub">'+esc(sub)+'</small>':'')+'</span></label>').join('')+'</div><div class="field-error" id="error-'+key+'" aria-live="polite"></div></div>'+(hint?'<p class="hint" id="hint-'+key+'">'+esc(hint)+'</p>':'')+'</div></fieldset>';}
   function summary(items,editable=true){return items.map(n=>'<div class="summary-row"><span>'+esc(TEXT.check+fullName(n)+TEXT.separator+(n.type==='refua'?TEXT.refuaShort:n.request||TEXT.bakasha))+'</span>'+(editable?'<span class="row-actions"><button type="button" class="text-button" data-action="fix" data-id="'+esc(n.id)+'">'+esc(TEXT.fix)+'</button><button type="button" class="text-button" data-action="remove" data-id="'+esc(n.id)+'">'+esc(TEXT.remove)+'</button></span>':'')+'</div>').join('');}
   function activeCard(n){const index=state.items.findIndex(x=>x.id===n.id)+1;
     const relations=(n.type==='bakasha'?[TEXT.self]:[]).concat(TEXT.relations);
@@ -283,11 +291,13 @@
       radios('gender',TEXT.gender,TEXT.genderHint,[['m',TEXT.son],['f',TEXT.daughter]],n.gender,TEXT.examples.gender)+
       inputRow('parent',n.parentKind==='father'?TEXT.parentLabelFather:TEXT.parentLabel,n.parent,n.parentKind==='father'?TEXT.sampleFather:TEXT.examples.parent,{hint:n.parentKind==='father'?TEXT.parentHintFather:TEXT.parentHint,placeholder:'רק שם פרטי!'})+'<p class="hint"><button type="button" class="text-button" data-action="parentkind">'+esc(n.parentKind==='father'?TEXT.toMother:TEXT.toFather)+'</button></p>'+
       radios('type',TEXT.typeLabel,'',[['refua',TEXT.refua,TEXT.refuaSub],['bakasha',TEXT.bakasha,TEXT.bakashaSub]],n.type,null)+
-      '<div id="request-block" '+(n.type!=='bakasha'?'hidden':'')+'><div class="q"><label for="field-request">'+esc(TEXT.request+TEXT.required)+'</label><p class="privacy">'+esc(TEXT.privacy)+'</p><div class="quick">'+TEXT.quick.map((t,i)=>'<button type="button" data-action="quick" data-index="'+i+'">'+esc(t)+'</button>').join('')+'</div><div class="pair"><div><textarea id="field-request" data-field="request" rows="4" aria-describedby="request-count error-request">'+esc(n.request)+'</textarea><div id="request-count" class="counter"></div><div id="error-request" class="field-error" aria-live="polite"></div></div>'+example(TEXT.examples.request)+'</div></div></div>'+
-      '<details id="extra-details"><summary>'+esc(TEXT.more)+'</summary><div class="q"><label for="field-relation">'+esc(TEXT.relation)+'</label><div class="pair"><div><select id="field-relation" data-field="relation" aria-describedby="error-relation"><option value="">'+esc(TEXT.choose)+'</option>'+relations.map(r=>'<option '+(r===n.relation?'selected ':'')+'value="'+esc(r)+'">'+esc(r)+'</option>').join('')+'</select><div id="error-relation" class="field-error"></div></div>'+example(TEXT.examples.relation)+'</div></div>'+
+      '<div id="request-block" '+(n.type!=='bakasha'?'hidden':'')+'><div class="q"><label for="field-request">'+esc(TEXT.request+TEXT.required)+'</label><div><textarea id="field-request" data-field="request" rows="3" aria-describedby="request-count error-request">'+esc(n.request)+'</textarea><div id="error-request" class="field-error" aria-live="polite"></div><div id="request-count" class="counter"></div></div><p class="hint">'+esc(TEXT.quickLead)+'</p><div class="quick">'+TEXT.quick.map((t,i)=>'<button type="button" data-action="quick" data-index="'+i+'">'+esc(t)+'</button>').join('')+'</div><p class="privacy">'+esc(TEXT.privacy)+'</p></div></div>'+
+      '<details id="extra-details"><summary>'+esc(TEXT.more)+'</summary><div class="q"><label for="field-relation">'+esc(TEXT.relation)+'</label><div><div><select id="field-relation" data-field="relation" aria-describedby="error-relation"><option value="">'+esc(TEXT.choose)+'</option>'+relations.map(r=>'<option '+(r===n.relation?'selected ':'')+'value="'+esc(r)+'">'+esc(r)+'</option>').join('')+'</select><div id="error-relation" class="field-error"></div></div>'+example(TEXT.examples.relation)+'</div></div>'+
       /* הערה פרטית למוסר (5.11.2026): נשמרת אצלנו ובמיילים, ולא מוצגת ברשימה הגלויה. */
       '<div class="q"><label for="field-note">'+esc(TEXT.note)+'</label><p class="hint">'+esc(TEXT.noteHint)+'</p><textarea id="field-note" data-field="note" rows="3" style="min-height:4.5em" aria-describedby="error-note">'+esc(n.note||'')+'</textarea><div id="error-note" class="field-error" aria-live="polite"></div></div></details>'+
-      '<div class="preview">'+esc(TEXT.preview)+'<strong id="prayer-preview" aria-live="polite"></strong></div></div>';}
+      '<div class="preview">'+esc(TEXT.preview)+'<strong id="prayer-preview" aria-live="polite"></strong></div>'+
+      /* תיקון שם אחד נגמר בכפתור משלו (02.12.2026): עד כאן היה צריך „שמירת השם והוספת שם נוסף", שפותח כרטיס ריק שלא ביקשו. */
+      (state.opened===n.id?'<div class="actions" style="margin-top:14px">'+button('close',TEXT.saveFix)+'</div>':'')+'</div>';}
   function publicBlock(withTitle=true){return (withTitle?'<h2>'+esc(TEXT.publicTitle)+'</h2>':'')+'<div id="public-names" aria-live="polite"><div class="public-box"><h3>'+esc(TEXT.publicTitleRefua)+'</h3><div id="public-refua">'+esc(TEXT.loading)+'</div></div><div class="public-box"><h3>'+esc(TEXT.publicTitleBakasha)+'</h3><div id="public-bakasha">'+esc(TEXT.loading)+'</div></div></div>';}
   /* מסך הסיום (הוראת יעקב 5.11.2026), בסדר הזה: כותרת, פסקת השותפים, הקטע „מי שנותן הוראת קבע" עד סוף ההסבר הנוסף
      (משוכפל מתוך details.more-info בדף, כדי ששני המקומות לא ייפרדו), שיתוף, ורשימת השמות - החדשים ראשונים. */
@@ -316,6 +326,7 @@
     render();const box=$('why-box');if(box)box.scrollIntoView({block:'start'});}
   function shareBox(){const src=document.querySelector('.share-end .shr');return '<div class="shr" id="done-share" data-share-title="'+esc(src?src.getAttribute('data-share-title')||'':'')+'" data-share-text="'+esc(src?src.getAttribute('data-share-text'):'')+'"></div>';}
   function mixedOwners(){return cache.refua.names.length&&cache.bakasha.names.length&&String(cache.refua.me?.email||'').toLowerCase()!==String(cache.bakasha.me?.email||'').toLowerCase();}
+  let flash='';
   function render(){const root=$('app-content');let html='';
     if(state.stage==='intro'){
       /* דף הנחיתה (הוראת יעקב 5.11.2026): כפתור בולט, שורת הקריאה לתהילים, ומתחתיהם חלון כל השמות. */
@@ -328,10 +339,11 @@
       html+='<p class="list-lead">'+esc(TEXT.listLead)+'</p>'+publicBlock(false);
       if(KINDS.some(k=>cache[k].names.length))html+='<h3>'+esc(TEXT.saved)+'</h3>'+summary(KINDS.flatMap(k=>cache[k].names.map(n=>({...n,type:k}))),false);
     }else if(state.stage==='names'){
-      html='<p class="step-mark">'+esc(TEXT.stepNames)+'</p><h2>'+esc(TEXT.title)+'</h2>'+summary(state.items.filter(n=>n.id!==state.active));
-      const n=state.items.find(n=>n.id===state.active);if(n)html+=activeCard(n);
+      html='<p class="step-mark">'+esc(state.mode==='edit'?TEXT.editStep:TEXT.stepNames)+'</p><h2>'+esc(state.mode==='edit'?TEXT.editTitle:TEXT.title)+'</h2>'+(flash?'<p class="edit-lead" role="status">'+esc(flash)+'</p>':state.mode==='edit'?'<p class="edit-lead">'+esc(TEXT.editLead)+'</p>':'');flash='';
+      /* הכרטיס הפתוח נשאר במקומו ברשימה (02.12.2026): כשקפץ לתחתית, האדם לא ראה איזה שם הוא מתקן. */
+      state.items.forEach(n=>{html+=n.id===state.active?activeCard(n):summary([n]);});
       if(!state.items.length)html+='<p>'+esc(state.mode==='edit'?TEXT.empty:TEXT.noNames)+'</p>';
-      html+='<div class="actions">'+button('add',TEXT.add,'',true)+button('next',TEXT.next)+'</div><button type="button" class="back-link" data-action="home">'+esc(TEXT.home)+'</button>'+publicBlock();
+      html+='<div class="actions">'+button('add',state.active?TEXT.add:TEXT.addOnly,'',true)+button('next',state.mode==='edit'?TEXT.nextEdit:TEXT.next)+'</div><button type="button" class="back-link" data-action="home">'+esc(TEXT.home)+'</button>'+publicBlock();
     }else if(state.stage==='details'){
       html='<p class="step-mark">'+esc(TEXT.stepMe)+'</p><h2>'+esc(TEXT.me)+'</h2>'+summary(state.items,!state.jobs)+'<p>'+esc(state.jobs?TEXT.locked:TEXT.meHint)+'</p>';
       if(!state.items.length&&state.mode==='edit')html+='<p>'+esc(TEXT.empty)+'</p>';
@@ -414,6 +426,8 @@
       KINDS.forEach(k=>{const now=new Set(cache[k].names.map(key));(state.baseline[k]||[]).forEach(n=>{if(!now.has(key(n)))state.removed.push({...n,type:k});});});}
     state.jobs=null;state.stage='done';state.active=null;publicCache=null;
     try{localStorage.removeItem(DRAFT);}catch(e){storageWarning();}message='';render();
+    /* התוצאה בראש המסך (02.12.2026): עד כאן הדף נשאר במקום שבו נלחץ הכפתור, באמצע מלל ההסבר. */
+    $('prayer-app').scrollIntoView({block:'start'});
   }
   /* החלון נטען פעם בדקה לכל היותר: בשלב השמות הוא מצויר מחדש בכל לחיצה. אחרי שליחה המטמון מתאפס. */
   let publicCache=null;
@@ -454,10 +468,14 @@
     if(action==='edit-refua'||action==='edit-bakasha'){const k=action.slice(5);if(canEdit([k]))startEdit([k]);else openLink();return;}
     if(action==='link-send'){sendLink();return;}
     if(action==='link-cancel'){link=null;message='';render();return;}
-    if(action==='fix'){if(state.stage==='names'&&b.dataset.id!==state.active&&!currentValid())return;state.active=b.dataset.id;state.stage='names';}
+    if(action==='fix'){if(state.stage==='names'&&b.dataset.id!==state.active&&!currentValid())return;state.active=b.dataset.id;state.opened=b.dataset.id;state.stage='names';}
+    if(action==='close'){if(!currentValid())return;state.active=null;state.opened=null;flash=state.mode==='edit'?TEXT.fixSaved:TEXT.fixSavedNew;persist();render();$('prayer-app').scrollIntoView({block:'start'});return;}
     if(action==='parentkind'){const n=state.items.find(x=>x.id===state.active);if(n)n.parentKind=n.parentKind==='father'?'mother':'father';}
-    if(action==='remove'){state.items=state.items.filter(n=>n.id!==b.dataset.id);if(state.active===b.dataset.id)state.active=null;}
-    if(action==='add'){if(!currentValid())return;const n=blank();state.items.push(n);state.active=n.id;}
+    if(action==='remove'){const gone=state.items.find(n=>n.id===b.dataset.id);
+      /* הסרה של שם שכבר מולא שואלת קודם (02.12.2026) - לחיצה בטעות על „הסרה" ליד „תיקון" מחקה שם בשקט. */
+      if(gone&&String(gone.name||'').trim()&&!confirm(format(TEXT.confirmRemove,{name:fullName(gone)})))return;
+      state.items=state.items.filter(n=>n.id!==b.dataset.id);if(state.active===b.dataset.id)state.active=null;}
+    if(action==='add'){if(!currentValid())return;const n=blank();state.items.push(n);state.active=n.id;state.opened=null;}
     if(action==='next'){if(!allValid())return;state.active=null;state.stage='details';}
     if(action==='back')state.stage='names';if(action==='home')state.stage='intro';
     if(action==='quick'){const n=state.items.find(x=>x.id===state.active),tag=TEXT.quick[Number(b.dataset.index)];if(!n||!tag)return;const value=n.request?n.request+TEXT.requestJoin+tag:tag;
@@ -474,7 +492,7 @@
   {const qp=new URLSearchParams(location.search),ek=qp.get('edit');
     if(!state.jobs&&(ek==='refua'||ek==='bakasha')&&qp.get('o')&&qp.get('s')){
       try{history.replaceState(null,'',location.pathname);}catch(e){}
-      message=TEXT.loadingMine;messageError=false;render();
+      message=TEXT.loadingMine;messageError=false;render();app.scrollIntoView({block:'start'});
       apiFetch(ek,'/mine?o='+encodeURIComponent(qp.get('o'))+'&s='+encodeURIComponent(qp.get('s')),{cache:'no-store'})
         .then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json();})
         .then(d=>{write(API[ek].tok,{o:qp.get('o'),s:qp.get('s')});cache[ek]={me:d.me||null,names:Array.isArray(d.names)?d.names:[]};write(API[ek].names,cache[ek].names);write(API[ek].me,cache[ek].me);

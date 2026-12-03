@@ -31,8 +31,9 @@ const TO = "maor0072@gmail.com";
 // **הזהות השולחת היא המוסד, לא יעקב.** מייל אוטומטי שיוצא בשמו הפרטי גורם
 // לאנשים לחשוב שהרב עונה להם אישית, וזו הבטחה שלא נאמרה.
 const FROM_ADDR = "info@hamikdash.co.il";
-const FROM_NAME = "info@hamikdash.co.il";
-const REPLY_TO_OWNER = "maor0072@gmail.com";
+// הוראת יעקב 03.12.2026: בשם העמותה, ממייל העמותה, לא בשמו ולא לתיבה האישית.
+const FROM_NAME = "עמותת אורות האמונה - בני משה";
+const REPLY_TO_OWNER = "info@hamikdash.co.il"; // מנותב בקלאודפלייר לתיבה של יעקב
 const COMPOSIO_USER = "maor0072@gmail.com";
 const GMAIL_ACCOUNT = "ca_NGVDA1Vrsmz0";
 
@@ -328,7 +329,10 @@ function thanksHtml(name, cholim, isFix, isEmpty, removeUrl, editUrl, also) {
     `וכל שקל הולך ממש לקודש הקודשים.</p>` +
     emailButton(DONATE_PAGE, "לתרומה חד פעמית או להוראת קבע") +
     `<p style="margin-top:28px">שתזכו לבשורות טובות, ולרפואה שלמה במהרה.</p>` +
-    `<p>באהבה,<br>יעקב מאור<br>0528395189</p>` +
+    `<p>בברכה,<br>עמותת אורות האמונה - בני משה</p>` +
+    `<p style="font-size:12.5px;color:#888;border-top:1px solid #e4e4e4;padding-top:10px;margin-top:22px">` +
+    `זו הודעה אוטומטית שנשלחת מהמערכת, ולא מייל אישי מהרב יעקב מאור.<br>` +
+    `עמותת אורות האמונה - בני משה, בניהול הרב יעקב מאור.</p>` +
     removeLine +
     `<p style="font-size:13px;color:#8a8478">${PAGE}</p>` +
     `</div>`

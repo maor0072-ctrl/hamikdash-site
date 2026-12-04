@@ -803,8 +803,10 @@ function countPassed(upto, fin) {
   if (!cur || !cur.key || !unitKeys.length) return;
   const s = cntState(), done = new Set(Array.isArray(s.keys[cur.key]) ? s.keys[cur.key] : []);
   let add = 0;
-  for (let i = 0; i < Math.min(upto, unitKeys.length); i++) if (!done.has(unitKeys[i])) { done.add(unitKeys[i]); add++; }
+  const pu = Array.isArray(s.pu) ? s.pu : [];
+  for (let i = 0; i < Math.min(upto, unitKeys.length); i++) if (!done.has(unitKeys[i])) { done.add(unitKeys[i]); add++; pu.push(unitKeys[i]); }
   if (!add) return;
+  s.pu = pu.slice(-400); // הפרקים עצמם, לזקיפה בספר הכללי (04.12.2026)
   s.keys[cur.key] = [...done];
   s.order = (Array.isArray(s.order) ? s.order : []).filter((k) => k !== cur.key); s.order.push(cur.key);
   while (s.order.length > 4) delete s.keys[s.order.shift()];
@@ -821,10 +823,12 @@ async function flushCount() {
   flushing = true;
   try {
     // text/plain - בקשה פשוטה בלי preflight, ו-keepalive כדי שתצא גם כשסוגרים את הדף.
-    const r = await fetch(API + "/api/personal/read", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ n }), keepalive: true, cache: "no-store", referrerPolicy: "no-referrer" });
+    const u = (Array.isArray(cntState().pu) ? cntState().pu : []).slice(0, 200);
+    const r = await fetch(API + "/api/personal/read", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ n, u }), keepalive: true, cache: "no-store", referrerPolicy: "no-referrer" });
     // 400/429 - לא לנסות שוב את אותו צרור בלולאה. שגיאת רשת או 5xx - נשאר ממתין לפעם הבאה.
     if (r.ok || r.status === 400 || r.status === 429) {
-      const t = cntState(); t.pending = Math.max(0, (Number(t.pending) || 0) - n); lsSet(CNT_LS, t);
+      const t = cntState(); t.pending = Math.max(0, (Number(t.pending) || 0) - n);
+      t.pu = (Array.isArray(t.pu) ? t.pu : []).slice(u.length); lsSet(CNT_LS, t);
       if (r.ok && t.pending > 0) scheduleFlush(1000);
     }
   } catch (e) {} finally { flushing = false; }

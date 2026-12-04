@@ -173,6 +173,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .yasher{text-align:center;padding:50px 20px 30px}
 .end-next{margin:24px auto 0;max-width:420px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .end-next-t{font-size:18px;margin:0;text-align:center}
+.end-daily{margin:26px auto 0;max-width:440px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:center}
+.end-daily p{margin:0 0 10px;font-size:16px;line-height:1.55}
+.end-daily .end-daily-h{font-size:19px;font-weight:800;color:var(--gold-deep);margin-bottom:6px}
 .yasher .halo{position:relative;display:inline-block}
 .yasher .halo::before{content:"";position:absolute;top:50%;right:50%;width:230px;height:230px;
   margin:-115px -115px 0 0;border-radius:50%;
@@ -445,7 +448,12 @@ body.thr-reading{padding-bottom:0}
       <button type="button" class="btn btn-ghost" id="end-back">לראות את התקדמות הספר</button>
     </div>
 
-    <p style="text-align:center;margin:18px 0 0"><a href="https://hamikdash.co.il/tehillim/personal.html" style="color:var(--gold-deep);font-weight:700">התהילים האישי שלי - פרקים יומיים לפי הגיל העברי של היקרים לכם</a></p>
+    <!-- הוראת יעקב 04.12.2026: להציע לכל מי שסיים לקחת על עצמו תהילים יומי -->
+    <div class="end-daily">
+      <p class="end-daily-h">תהילים יומי, כמה דקות בכל יום</p>
+      <p>בתוך האפליקציה בנינו תהילים יומי נוח: בכל יום הפרקים של היום מוכנים לקריאה, לפי הגיל העברי שלכם ושל היקרים לכם. כל פרק שנקרא בו נזקף גם לספר הכללי, כך ששום פרק לא הולך לאיבוד.</p>
+      <a class="btn" href="https://hamikdash.co.il/tehillim/personal.html">לקחת על עצמי תהילים יומי</a>
+    </div>
 
     <div class="charity" id="charity-end"></div>
 

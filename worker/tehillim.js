@@ -326,6 +326,45 @@ async function placeOverflow(env, fromId, idxs, readerKey, readerName) {
   return placed;
 }
 
+// "<פרק>:<חלק>" מהתהילים האישי -> אינדקסים של יחידות. "119:0" הוא קי"ט כולו = 22 החלקים.
+function personalUnitIdxs(list) {
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  for (const k of list.slice(0, 200)) {
+    const m = /^(\d{1,3}):(\d{1,2})$/.exec(String(k));
+    if (!m) continue;
+    const ch = Number(m[1]), part = Number(m[2]);
+    for (const u of UNITS) {
+      if (u.ch !== ch) continue;
+      if (part && u.part !== part) continue;
+      if (out.indexOf(u.i) === -1) out.push(u.i);
+    }
+  }
+  return out;
+}
+
+// קריאה יומית: קודם לספר הכללי, ומה שכבר נקרא שם - לספרים הפתוחים בקטלוג (placeOverflow).
+async function placePersonal(env, idxs) {
+  const stub = book(env, KLALI_ID);
+  await doCall(stub, "reopen", { meta: KLALI_META });
+  const r = await doCall(stub, "read", { readerKey: "personal-daily", idxs: idxs, readerName: "תהילים יומי" });
+  let placed = r && r.ok && r.read ? r.read.length : 0;
+  if (r && r.ok && r.closed) {
+    try {
+      await doCall(counter(env), "book-done", {});
+    } catch (e) {
+      /* לא קריטי */
+    }
+    await doCall(stub, "reopen", { meta: KLALI_META });
+  }
+  const already = r && r.ok && r.already ? r.already : [];
+  if (already.length) {
+    const more = await placeOverflow(env, KLALI_ID, already, "personal-daily", "תהילים יומי");
+    placed += more.length;
+  }
+  return placed;
+}
+
 // התווית כבר בצורת יעד („לספר של..."), כדי שהמסך יחבר אותה למשפט בלי ניחוש דקדוקי.
 function overflowLabel(x) {
   if (x.kind === "klali") return "לקריאה הכללית";
@@ -547,7 +586,7 @@ async function handleApi(request, url, env, origin) {
     let b = null;
     try {
       const t = await request.text();
-      if (t.length > 512) return json({ ok: false, error: "too_large" }, 413, origin, noStore);
+      if (t.length > 4096) return json({ ok: false, error: "too_large" }, 413, origin, noStore);
       b = JSON.parse(t || "{}");
     } catch (e) {
       return json({ ok: false, error: "bad_json" }, 400, origin, noStore);
@@ -559,7 +598,19 @@ async function handleApi(request, url, env, origin) {
     }
     const s = await doCall(counter(env), "bump", { n: n });
     if (!s || !s.ok) return fail("counter_error", origin);
-    return json({ ok: true, counted: n }, 200, origin, noStore);
+    // הוראת יעקב 04.12.2026: "כל תהילים יומי שמישהו קורא צריך להחשיב את הקריאה שלו
+    // לתהילים הכללי. שום פרק לא הולך לאיבוד." הפרקים עצמם (u: ["<פרק>:<חלק>"]) נזקפים
+    // לספר הכללי, ופרק שכבר נקרא שם עובר לספר פתוח שבו הוא עוד חסר. המונה כבר עודכן למעלה.
+    let placed = 0;
+    const idxs = personalUnitIdxs(b.u);
+    if (idxs.length) {
+      try {
+        placed = await placePersonal(env, idxs);
+      } catch (e) {
+        /* המונה נספר; הזקיפה לספרים אינה קריטית */
+      }
+    }
+    return json({ ok: true, counted: n, placed: placed }, 200, origin, noStore);
   }
 
   if (parts[1] === "personal") {

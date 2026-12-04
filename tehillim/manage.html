@@ -124,7 +124,7 @@ body.sheet-on{overflow:hidden}
       <details class="navdrop active"><summary><a href="/tefilot/">שמע רפא ומשאלות</a></summary><ul><li><a href="/refua.html">רפואה ושאר משאלות</a></li><li><a href="/shema.html">שמע ישראל</a></li><li><a href="/tehillim.html">תהילים ישראל</a></li><li><a href="/pidyon-nefesh/">פדיון נפש</a></li><li><a href="/neshama.html">עילוי נשמה</a></li></ul></details>
       <a href="/neshama.html">עילוי נשמות</a>
       <details class="navdrop"><summary><a href="/chagim/">חגים</a></summary><ul><li><a href="/chagim/yom-kippur/">יום כיפור</a></li><li><a href="/chagim/rosh-hashana/">ראש השנה</a></li><li><a href="/chagim/sukkot/">סוכות תשפ"ז</a></li><li><a href="/chagim/chanukah/">חנוכה</a></li><li><a href="/chagim/pesach/">פסח תשפ"ז</a></li><li><a href="/chagim/tzomot/">צומות ותעניות ציבור</a></li></ul></details>
-      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
+      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/torah/parasha.html">פרשת השבוע מתוך השיעור</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
       <a href="/videos/">שיעורים וסרטונים</a>
       <a href="/contact.html">יצירת קשר</a>
       <a href="/donate.html" class="nav-donate">לתרומה</a>
@@ -216,6 +216,18 @@ body.sheet-on{overflow:hidden}
     </div>
     <button type="button" class="btn" id="save-target">לשמור</button>
     <div class="form-msg" id="target-msg" role="status"></div>
+  </div>
+
+  <div class="card" id="ner-card">
+    <h2 style="margin-top:0;font-size:20px">נר לאחד, נר למאה - הספר הכללי</h2>
+    <p>אפשר לצרף את השם לספר הכללי, שקוראים בו כל הזמן עבור כל השמות שצורפו. ברשימה מופיעים רק
+    השם, שם האם ומטרת התפילה. השם נשאר שם 30 יום, ואפשר להאריך או להסיר בכל עת.</p>
+    <p id="ner-state" style="font-weight:700"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="ner-main">לצרף לספר הכללי</button>
+      <button type="button" class="btn btn-ghost hidden" id="ner-remove">להסיר מהספר הכללי</button>
+    </div>
+    <div class="form-msg" id="ner-msg" role="status"></div>
   </div>
 
   <div class="card">
@@ -506,6 +518,44 @@ body.sheet-on{overflow:hidden}
     $("listing-btn").textContent = on ? "להסיר מהקטלוג" : "להציג בקטלוג";
   }
 
+  // נר לאחד נר למאה (הכרעות כ1, כ2 - 04.12.2026): צירוף ל-30 יום, הארכה והסרה.
+  function paintNer() {
+    var n = STATE && STATE.ner;
+    var shut = isShut();
+    $("ner-card").classList.toggle("hidden", shut);
+    if (n && n.until) {
+      var d = new Date(n.until);
+      var dd = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear();
+      $("ner-state").textContent = "השם מצורף לספר הכללי עד " + dd + ".";
+      $("ner-main").textContent = "להאריך ב-30 יום";
+      $("ner-remove").classList.remove("hidden");
+    } else {
+      $("ner-state").textContent = "השם אינו מצורף כרגע לספר הכללי.";
+      $("ner-main").textContent = "לצרף לספר הכללי";
+      $("ner-remove").classList.add("hidden");
+    }
+  }
+
+  function nerAction(action) {
+    var el = $("ner-msg");
+    fetch(API + "/api/manage/" + TOKEN + "/ner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error("ner");
+      STATE.ner = d.joined ? { until: d.until } : null;
+      el.className = "form-msg";
+      el.textContent = action === "remove" ? "השם הוסר מהספר הכללי." : "יישר כח! השם מצורף לספר הכללי.";
+      paintNer();
+    }).catch(function () {
+      el.className = "form-msg err";
+      el.textContent = "לא הצלחנו לעדכן. נסו שוב.";
+    });
+  }
+  $("ner-main").addEventListener("click", function () { nerAction(STATE && STATE.ner ? "extend" : "add"); });
+  $("ner-remove").addEventListener("click", function () { nerAction("remove"); });
+
   $("listing-btn").addEventListener("click", function () {
     var want = STATE && STATE.listed ? false : true;
     var el = $("listing-msg");
@@ -721,6 +771,7 @@ body.sheet-on{overflow:hidden}
         STATE = d;
         paint();
         paintListing();
+        paintNer();
       });
   }
 
@@ -739,6 +790,7 @@ body.sheet-on{overflow:hidden}
     $("app").classList.remove("hidden");
     paint();
     paintListing();
+    paintNer();
     drawQr(STATE.publicUrl);
     setInterval(load, 30000);
   }).catch(function () {

@@ -31,6 +31,54 @@ export class CounterDO {
     );
   }
 
+  // נר לאחד נר למאה (יעקב, 04.12.2026): שמות שפותח ספר צירף לספר הכללי.
+  // השם נשמר כמחרוזת מוכנה ("לרפואת שמואל בן רחל"), נשאר 30 יום (הכרעה כ1)
+  // ומוצג לכל הקוראים ברשימה סגורה בראש הספר הכללי (הכרעה כ2).
+  nerTable() {
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS ner (" +
+        "bookId TEXT PRIMARY KEY, label TEXT NOT NULL, addedAt INTEGER NOT NULL, until INTEGER NOT NULL)"
+    );
+  }
+
+  nerGet(bookId) {
+    this.nerTable();
+    const r = this.sql.exec("SELECT label, addedAt, until FROM ner WHERE bookId = ?", bookId || "").toArray()[0];
+    if (!r || Number(r.until) <= Date.now()) return { ok: true, joined: 0 };
+    return { ok: true, joined: 1, label: r.label, addedAt: Number(r.addedAt), until: Number(r.until) };
+  }
+
+  // מצרף או מאריך: התוקף נמדד מהיום או מסוף התוקף הקיים, המאוחר מביניהם.
+  nerSet(bookId, label, days) {
+    if (!bookId || !label) return { ok: false, error: "bad_request" };
+    this.nerTable();
+    const now = Date.now();
+    const add = Math.max(1, Math.min(90, Number(days) || 30)) * 86400000;
+    const cur = this.nerGet(bookId);
+    const until = (cur.joined ? Math.max(cur.until, now) : now) + add;
+    this.sql.exec(
+      "INSERT INTO ner (bookId, label, addedAt, until) VALUES (?, ?, ?, ?) " +
+        "ON CONFLICT(bookId) DO UPDATE SET label = excluded.label, until = excluded.until, " +
+        "addedAt = CASE WHEN ner.until <= ? THEN excluded.addedAt ELSE ner.addedAt END",
+      bookId, String(label).slice(0, 120), now, until, now
+    );
+    return this.nerGet(bookId);
+  }
+
+  nerDel(bookId) {
+    this.nerTable();
+    this.sql.exec("DELETE FROM ner WHERE bookId = ?", bookId || "");
+    return { ok: true, joined: 0 };
+  }
+
+  nerList() {
+    this.nerTable();
+    const now = Date.now();
+    this.sql.exec("DELETE FROM ner WHERE until <= ?", now);
+    const rows = this.sql.exec("SELECT label FROM ner ORDER BY addedAt DESC LIMIT 500").toArray();
+    return { ok: true, names: rows.map((r) => r.label) };
+  }
+
   personUpsert(b) {
     if (!b || !b.pkey) return { ok: false, error: "bad_request" };
     const now = Date.now();
@@ -212,6 +260,10 @@ export class CounterDO {
     else if (op === "person-get") out = this.personGet(body.pkey);
     else if (op === "mail-list") out = this.mailList();
     else if (op === "person-unsub") out = this.personUnsub(body.email);
+    else if (op === "ner-get") out = this.nerGet(body.bookId);
+    else if (op === "ner-set") out = this.nerSet(body.bookId, body.label, body.days);
+    else if (op === "ner-del") out = this.nerDel(body.bookId);
+    else if (op === "ner-list") out = this.nerList();
     // תהילים אישי: רשימות אישיות, במופע נפרד בשם "personal" (ראה tehillim-personal.js).
     // הטבלה נוצרת רק כשה-op מגיע, ולכן המופע "global" לא מקבל אותה.
     else if (op.startsWith("plist-")) out = personalOp(this.sql, op, body);

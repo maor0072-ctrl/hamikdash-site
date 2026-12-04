@@ -203,6 +203,13 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
 .tiny{font-size:14px;color:var(--ink-soft)}
 .done-ctas{display:grid;gap:12px;margin:18px 0 4px}
 .done-ctas .hero-btn{text-align:center;text-decoration:none}
+/* נר לאחד נר למאה - צירוף השם לספר הכללי (יעקב, 04.12.2026) */
+.ner{margin:22px 0 4px;background:#fdf6e8;border:1px solid #ead9b6;border-radius:14px;padding:16px 16px 14px}
+.ner h3{font-family:'Frank Ruhl Libre','Heebo',serif;font-size:23px;margin:0 0 6px;color:var(--gold-deep);line-height:1.25}
+.ner p{margin:0 0 10px;font-size:16.5px;line-height:1.6}
+.ner .btn{display:block;width:100%;box-sizing:border-box;text-align:center}
+.ner .small{font-size:14px;color:var(--ink-soft);margin:8px 0 0}
+.ner .ok-line{background:#eef6ea;border:1px solid #cfe3c6;border-radius:10px;padding:10px 12px;font-size:16px;margin:0}
 </style>
 </head>
 <body class="th-page">
@@ -220,7 +227,7 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
       <details class="navdrop active"><summary><a href="/tefilot/">שמע רפא ומשאלות</a></summary><ul><li><a href="/refua.html">רפואה ושאר משאלות</a></li><li><a href="/shema.html">שמע ישראל</a></li><li><a href="/tehillim.html">תהילים ישראל</a></li><li><a href="/pidyon-nefesh/">פדיון נפש</a></li><li><a href="/neshama.html">עילוי נשמה</a></li></ul></details>
       <a href="/neshama.html">עילוי נשמות</a>
       <details class="navdrop"><summary><a href="/chagim/">חגים</a></summary><ul><li><a href="/chagim/yom-kippur/">יום כיפור</a></li><li><a href="/chagim/rosh-hashana/">ראש השנה</a></li><li><a href="/chagim/sukkot/">סוכות תשפ"ז</a></li><li><a href="/chagim/chanukah/">חנוכה</a></li><li><a href="/chagim/pesach/">פסח תשפ"ז</a></li><li><a href="/chagim/tzomot/">צומות ותעניות ציבור</a></li></ul></details>
-      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
+      <details class="navdrop"><summary><a href="/torah.html">תוכן תורני</a></summary><ul><li><a href="/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="/torah/parasha.html">פרשת השבוע מתוך השיעור</a></li><li><a href="/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
       <a href="/videos/">שיעורים וסרטונים</a>
       <a href="/contact.html">יצירת קשר</a>
       <a href="/donate.html" class="nav-donate">לתרומה</a>
@@ -473,6 +480,15 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
       <div class="done-ctas">
         <button type="button" class="btn btn-lg hero-btn" id="copy-wa">העתקת הזמנה לוואטסאפ</button>
         <a class="btn btn-lg btn-ghost hero-btn" id="go-book" href="#">להיכנס לספר ולקרוא</a>
+      </div>
+
+      <div class="ner" id="ner-box">
+        <h3>נר לאחד, נר למאה</h3>
+        <p>חז"ל אמרו: נר לאחד נר למאה. אדם מדליק נר לעצמו, וכל מי שעומד סביבו נהנה מאורו.</p>
+        <p id="ner-p2"></p>
+        <button type="button" class="btn" id="ner-add"></button>
+        <p class="ok-line" id="ner-ok" style="display:none"></p>
+        <p class="small" id="ner-small">ברשימה מופיעים רק השם, שם האם ומטרת התפילה (רפואה, הצלחה או עילוי נשמה). השם נשאר בספר הכללי 30 יום, ואפשר להאריך או להסיר בכל עת מקישור הניהול.</p>
       </div>
 
       <h3 style="font-size:17px;margin:22px 0 8px">ההזמנה שתועתק</h3>
@@ -1068,8 +1084,42 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
     $("wa-text").textContent = wa;
     $("copy-wa").onclick = function () { copyText(wa, this); };
 
+    nerOffer(d, body);
     drawQr(d.publicUrl);
     show("done");
+  }
+
+  // נר לאחד נר למאה: הפותח יכול לצרף את השם לספר הכללי ל-30 יום (הכרעות כ1, כ2).
+  // הפעולה עוברת דרך טוקן הניהול, שרק הפותח מחזיק.
+  function nerOffer(d, body) {
+    var who = body.patientName + (body.gender === "f" ? " בת " : " בן ") + body.motherName;
+    var tok = String(d.manageUrl || "").split("/m/")[1] || "";
+    var btn = $("ner-add"), ok = $("ner-ok");
+    $("ner-box").style.display = tok ? "" : "none";
+    $("ner-p2").textContent = "כך גם בתהילים. בספר הכללי קוראים כל הזמן, עבור כל השמות של מי שפתחו ספר. " +
+      "מי שמצרף את השם זוכה פעמיים: גם הקריאה בספר הכללי היא עבור " + who +
+      ", וגם הקריאה שלכם ושל החברים מאירה לכל השמות שבו.";
+    btn.textContent = "לצרף את " + who + " לספר הכללי";
+    btn.disabled = false;
+    btn.style.display = "";
+    ok.style.display = "none";
+    btn.onclick = function () {
+      btn.disabled = true;
+      fetch(API + "/api/manage/" + tok + "/ner", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "add" })
+      }).then(function (r) { return r.json(); }).then(function (x) {
+        if (!x || !x.ok || !x.joined) throw new Error("ner");
+        btn.style.display = "none";
+        ok.textContent = "השם של " + who + " נוסף לספר הכללי. יישר כח!";
+        ok.style.display = "";
+      }).catch(function () {
+        btn.disabled = false;
+        ok.textContent = "לא הצלחנו להוסיף את השם. אפשר לנסות שוב.";
+        ok.style.display = "";
+      });
+    };
   }
 
   function drawQr(url) {

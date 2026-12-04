@@ -752,6 +752,18 @@ async function handleApi(request, url, env, origin) {
       { "Cache-Control": "public, max-age=30" });
   }
 
+  // נר לאחד נר למאה: רשימת השמות שצורפו לספר הכללי, לכל הקוראים (הכרעה כ2).
+  if (parts[1] === "ner" && request.method === "GET") {
+    let r;
+    try {
+      r = await doCall(counter(env), "ner-list", {});
+    } catch (e) {
+      r = null;
+    }
+    const names = r && r.ok ? r.names : [];
+    return json({ ok: true, n: names.length, names: names }, 200, origin, { "Cache-Control": "public, max-age=60" });
+  }
+
   if (parts[1] === "group" && request.method === "GET") {
     const g = await currentGroup();
     // הכתובת שמוצגת היא הקבועה, לא של וואטסאפ: מה שנשלח לקבוצות לא משתנה
@@ -943,6 +955,12 @@ async function handleApi(request, url, env, origin) {
       s.publicUrl = SHORT + "/" + (await publicToken(p.b));
       const cg = await doCall(counter(env), "catalog-get", { bookId: p.b });
       s.listed = cg && cg.listed ? 1 : 0;
+      try {
+        const ng = await doCall(counter(env), "ner-get", { bookId: p.b });
+        s.ner = ng && ng.joined ? { until: ng.until } : null;
+      } catch (e) {
+        s.ner = null;
+      }
       // הפותח רואה גם את הסיבה שבחר, כדי שמסך הסגירה יחזור אחרי רענון
       s.closable = p.b !== KLALI_ID && s.kind !== "klali" ? 1 : 0;
       if (s.closedBy === "owner") {
@@ -968,6 +986,12 @@ async function handleApi(request, url, env, origin) {
         if (r && r.error === "no_book") return json(r, 404, origin);
         return fail("close_failed", origin);
       }
+      // ספר שנסגר יוצא גם מרשימת השמות של הספר הכללי.
+      try {
+        await doCall(counter(env), "ner-del", { bookId: p.b });
+      } catch (e) {
+        /* יפוג מעצמו אחרי 30 יום */
+      }
       // יוצא גם מרישום הקטלוג. הספר כבר לא מוצג בכל מקרה (status), זה ניקיון בלבד.
       try {
         await doCall(counter(env), "catalog-set", { bookId: p.b, listed: 0 });
@@ -975,6 +999,28 @@ async function handleApi(request, url, env, origin) {
         /* הקטלוג מסנן לפי status בכל מקרה */
       }
       return json(r, 200, origin);
+    }
+
+    // נר לאחד נר למאה: הפותח מצרף את השם לספר הכללי ל-30 יום, מאריך או מסיר.
+    // גוף {action: "add" | "extend" | "remove"}. רק מאחורי טוקן הניהול.
+    if (op === "ner" && request.method === "POST") {
+      if (p.b === KLALI_ID) return json({ ok: false, error: "klali" }, 403, origin);
+      if (b.action === "remove") {
+        const r = await doCall(counter(env), "ner-del", { bookId: p.b });
+        return json(r, 200, origin);
+      }
+      if (b.action !== "add" && b.action !== "extend") return json({ ok: false, error: "bad_request" }, 400, origin);
+      const c = await doCall(stub, "counts", {});
+      if (!c || !c.ok || !c.exists || c.kind === "klali" || !c.patientName) {
+        return json({ ok: false, error: "no_book" }, 404, origin);
+      }
+      if (c.status === "closed" && c.closedBy === "owner") return json({ ok: false, error: "closed" }, 409, origin);
+      if (b.action === "add") {
+        const cur = await doCall(counter(env), "ner-get", { bookId: p.b });
+        if (cur && cur.joined) return json(cur, 200, origin);
+      }
+      const r = await doCall(counter(env), "ner-set", { bookId: p.b, label: labelFor(c), days: 30 });
+      return json(r, r.ok ? 200 : 400, origin);
     }
 
     if (op === "listing" && request.method === "POST") {

@@ -24,7 +24,7 @@
 // להחלפת גרסה: להעלות את VERSION. מטמונים ישנים נמחקים ב-activate, והטקסטים
 // מחוממים מחדש מעצמם בביקור הבא (install.js שולח warm-texts מכל דף).
 
-const VERSION = "v7";
+const VERSION = "v8";
 const CACHE = "tehillim-" + VERSION;
 const TEXT_COUNT = 171; // tehillim/text/0.json עד 170.json
 

@@ -249,6 +249,12 @@ body.thr-reading{padding-bottom:0}
 .charity{max-width:560px;margin:26px auto 0;padding:14px 16px;border-radius:10px;background:#f6efe2;border:1px solid #e3d9c8;text-align:center}
 .charity p{margin:0 0 8px}
 .charity a{font-weight:700}
+/* נר לאחד נר למאה - ראש הספר הכללי (יעקב, 04.12.2026) */
+.ner-head{max-width:560px;margin:12px auto 0;text-align:center;font-size:16.5px;line-height:1.6}
+.ner-head b{display:block;font-family:'Frank Ruhl Libre','Heebo',serif;font-size:21px;color:var(--gold-deep)}
+.ner-head details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0;background:#fffdf8;text-align:right}
+.ner-head summary{cursor:pointer;font-weight:700;font-size:16px}
+.ner-head ul{margin:8px 0 0;padding:0 18px 0 0;font-size:16px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -277,6 +283,11 @@ body.thr-reading{padding-bottom:0}
     <div class="for" id="bk-for"></div>
     <div class="meta" id="bk-meta"></div>
     <div class="meta" id="bk-grp" style="display:none"><a id="bk-grp-a" href="#">לקבוצת הוואטסאפ של הספר</a></div>
+    <div class="ner-head" id="ner-head" style="display:none">
+      <p style="margin:0"><b>הספר הכללי - עבור כל השמות</b>
+      נר לאחד נר למאה: הקריאה כאן היא עבור כל השמות שצורפו לספר, להצלחת תורמי העמותה, חברי שמע ישראל והפועלים למען עם ישראל. אפשר לכוון שהקריאה תהיה עבור כולם, בלי להזכיר כל שם בנפרד.</p>
+      <details id="ner-list" style="display:none"><summary id="ner-sum"></summary><ul id="ner-ul"></ul></details>
+    </div>
     <div class="meta" id="bk-man" style="display:none"><a id="bk-man-a" href="#">פתחת את הספר הזה - לניהול ולסגירת הספר</a></div>
   </div>
 
@@ -1353,6 +1364,7 @@ body.thr-reading{padding-bottom:0}
       $("bk-lead").textContent = "קוראים יחד תהילים";
       $("bk-for").textContent = STATE.title;
       $("bk-meta").textContent = "הספר הכללי - פתוח תמיד. כשהוא נסגר הוא נפתח מחדש.";
+      nerNames();
       return;
     }
     $("bk-lead").textContent = "קוראים יחד תהילים";
@@ -1366,6 +1378,22 @@ body.thr-reading{padding-bottom:0}
     var man = null;
     try { man = (JSON.parse(localStorage.getItem("th_manage") || "{}") || {})[TOKEN]; } catch (e) { man = null; }
     if (man && /^https:\/\/[^/]+\/m\//.test(man)) { $("bk-man-a").href = man; $("bk-man").style.display = ""; }
+  }
+
+  // נר לאחד נר למאה: השמות שפותחי ספרים צירפו לספר הכללי (הכרעות כ1, כ2 - 04.12.2026).
+  var nerLoaded = false;
+  function nerNames() {
+    $("ner-head").style.display = "";
+    if (nerLoaded) return;
+    nerLoaded = true;
+    fetch(API + "/api/ner").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.names || !d.names.length) return;
+      var ul = $("ner-ul");
+      ul.innerHTML = "";
+      d.names.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      $("ner-sum").textContent = (d.n === 1 ? "שם אחד בתפילה" : d.n + " שמות בתפילה") + " - להצגת הרשימה";
+      $("ner-list").style.display = "";
+    }).catch(function () { nerLoaded = false; });
   }
 
   function fmtDate(iso) {

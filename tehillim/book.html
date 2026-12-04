@@ -171,6 +171,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 
 /* ---------- מסך הסיום ---------- */
 .yasher{text-align:center;padding:50px 20px 30px}
+.end-next{margin:24px auto 0;max-width:420px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.end-next-t{font-size:18px;margin:0;text-align:center}
 .yasher .halo{position:relative;display:inline-block}
 .yasher .halo::before{content:"";position:absolute;top:50%;right:50%;width:230px;height:230px;
   margin:-115px -115px 0 0;border-radius:50%;
@@ -304,6 +306,7 @@ body.thr-reading{padding-bottom:0}
   <div class="card" id="mych-done" style="display:none;text-align:center">
     <p style="font-size:20px;font-weight:800;margin:0 0 12px" id="mych-done-t">הספר הושלם. ישר כוח לכל מי שהשתתף!</p>
     <a class="btn btn-lg" id="mych-klali" href="https://t.hamikdash.co.il/klali">לקריאה בספר הכללי</a>
+    <p style="margin:12px 0 0"><a id="mych-reopen" href="https://hamikdash.co.il/tehillim.html?open=1" style="display:none;color:var(--gold-deep);font-weight:700"></a></p>
   </div>
 
   <!-- לקוראי ספר מודפס (הוראת יעקב 5.11.2026) -->
@@ -421,17 +424,24 @@ body.thr-reading{padding-bottom:0}
 <!-- ============ מסך 4: ישר כוח ============ -->
 <div class="view" id="view-end">
   <div class="yasher">
-    <div class="halo"><h2>ישר כוח!</h2></div>
+    <div class="halo"><h2>יישר כח!</h2></div>
     <p class="what" id="end-what"></p>
+    <p class="tiny" id="end-detail" style="text-align:center"></p>
     <p style="text-align:center;font-size:17px;margin:6px 0 0">הסימון נשמר. תודה שהצטרפתם לתפילה.</p>
     <p class="tiny" id="end-count" style="text-align:center"></p>
-    <div id="end-closed" style="display:none;margin-top:18px">
-      <p style="font-size:19px;font-weight:800;margin:0 0 10px">הספר הושלם. ישר כוח לכל מי שהשתתף!</p>
-      <a class="btn" id="end-klali" href="https://t.hamikdash.co.il/klali">לקריאה בספר הכללי</a>
+
+    <!-- הוראת יעקב 04.12.2026: אף פעם לא לחסום את הקורא מלקרוא הלאה -->
+    <div id="end-next" class="end-next" style="display:none">
+      <p class="end-next-t">להמשך קריאה של <b>הפרקים שעדיין לא נקראו</b></p>
+      <button type="button" class="btn btn-lg" id="end-more">לקרוא את פרק</button>
+    </div>
+    <div id="end-closed" class="end-next" style="display:none">
+      <p class="end-next-t" id="end-closed-t">הספר הושלם. יישר כח לכל מי שהשתתף!</p>
+      <a class="btn btn-lg" id="end-klali" href="https://t.hamikdash.co.il/klali">לקרוא פרק בספר הכללי - עבור כל השמות</a>
+      <a class="btn btn-ghost" id="end-reopen" href="https://hamikdash.co.il/tehillim.html?open=1" style="display:none">לפתוח ספר נוסף</a>
     </div>
 
-    <div class="actions" style="justify-content:center;margin-top:30px">
-      <button type="button" class="btn btn-lg" id="end-more">לקרוא עוד פרק</button>
+    <div class="actions" style="justify-content:center;margin-top:22px">
       <button type="button" class="btn btn-ghost" id="end-back">לראות את התקדמות הספר</button>
     </div>
 
@@ -517,6 +527,7 @@ body.thr-reading{padding-bottom:0}
   var QUEUE = [];        // תור הקריאה הרציפה
   var QPOS = 0;
   var DONE_NOW = [];     // מה שסומן במסלול הזה
+  var CHOSEN = null;     // הפרקים שהקורא בחר במגש, כשהקריאה התחילה משם (04.12.2026)
   var RELEASED_NOW = 0;  // כמה פרקים שוחררו בסיום מוקדם
   var CLOSED_NOW = false; // הסימון האחרון השלים את הספר
   var CARD_IDX = null;   // הפרק המוצע בכרטיס „הפרק שלך"
@@ -861,7 +872,7 @@ body.thr-reading{padding-bottom:0}
     var seq = SEL.slice().sort(function (a, b) { return a - b; });
     SEL = [];
     paint();
-    startReading(seq);
+    startReading(seq, null, false, true);
   });
 
   document.querySelectorAll(".filters button").forEach(function (b) {
@@ -966,9 +977,9 @@ body.thr-reading{padding-bottom:0}
   }
   function fromHere(a) { var out = []; for (var i = a; i < UNITS.length; i++) out.push(i); return out; }
 
-  function startReading(seq, start, keepSession) {
+  function startReading(seq, start, keepSession, chosen) {
     if (!seq || !seq.length) return;
-    if (!keepSession) { DONE_NOW = []; ALREADY_NOW = []; OVERFLOW_NOW = []; CLOSED_NOW = false; }
+    if (!keepSession) { DONE_NOW = []; ALREADY_NOW = []; OVERFLOW_NOW = []; CLOSED_NOW = false; CHOSEN = chosen ? seq.slice() : null; }
     HELD = [];
     var units = THReader.bookUnits(UNITS, seq, function (i) { return SITE + "/tehillim/text/" + i + ".json"; });
     units.forEach(function (u) {
@@ -1220,11 +1231,58 @@ body.thr-reading{padding-bottom:0}
         : ALREADY_NOW.length + " מהם כבר נקראו בסבב הזה בידי אחרים.") +
         overflowLine(OVERFLOW_NOW, ALREADY_NOW.length)) + "</span>";
     }
-    $("end-what").innerHTML = txt;
-    $("end-closed").style.display = CLOSED_NOW ? "" : "none";
-    $("end-klali").style.display = STATE && STATE.kind === "klali" ? "none" : "";
-    refresh();
+    // בחר פרקים במגש וסיים את כולם (הוראת יעקב 04.12.2026)
+    var chosenDone = CHOSEN && CHOSEN.length > 1 && CHOSEN.every(function (i) { return all.indexOf(i) !== -1; });
+    if (chosenDone) {
+      $("end-what").innerHTML = "סיימתם לקרוא את כל הפרקים שבחרתם.";
+      $("end-detail").innerHTML = txt;
+    } else {
+      $("end-what").innerHTML = txt;
+      $("end-detail").innerHTML = "";
+    }
+    $("end-next").style.display = "none";
+    $("end-closed").style.display = "none";
+    refresh().then(endNext, endNext);
     show("end");
+  }
+
+  // מה הלאה במסך הסיום: הפרק הבא שעוד לא נקרא, ואם הספר הושלם - הספר הכללי או ספר נוסף.
+  // אף פעם לא מסך שאין ממנו המשך.
+  function endNext() {
+    return fetch(API + "/api/book/" + TOKEN + "/suggest?rk=" + encodeURIComponent(RK))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var shut = STATE && STATE.closedBy === "owner";
+        if (d && d.ok && !shut && !d.done && d.idx != null) {
+          CARD_IDX = d.idx;
+          $("end-more").textContent = "לקרוא את פרק " + unitName(d.idx);
+          $("end-next").style.display = "";
+          return;
+        }
+        endFull(shut);
+      })
+      .catch(function () { $("end-more").textContent = "לקרוא עוד פרק"; $("end-next").style.display = ""; });
+  }
+  function endFull(shut) {
+    var klali = STATE && STATE.kind === "klali";
+    $("end-closed-t").textContent = shut
+      ? ((STATE && STATE.closedMessage) || "הספר נסגר לבקשת מי שפתח אותו.")
+      : "הספר הושלם. יישר כח לכל מי שהשתתף!";
+    $("end-klali").style.display = klali ? "none" : "";
+    reopenLink($("end-reopen"), shut);
+    $("end-closed").style.display = (klali && !shut) ? "none" : "";
+  }
+  // "לפתוח ספר נוסף עבור ..." - אותם פרטים ממולאים בטופס הפתיחה, בלי לשלוח
+  function reopenLink(a, shut) {
+    var s = STATE;
+    if (!a) return;
+    if (!s || s.kind === "klali" || shut || !s.patientName) { a.style.display = "none"; return; }
+    var who = s.patientName + (s.gender === "f" ? " בת " : " בן ") + s.motherName;
+    a.href = SITE + "/tehillim.html?open=1&name=" + encodeURIComponent(s.patientName) +
+      "&parent=" + encodeURIComponent(s.motherName || "") + "&g=" + encodeURIComponent(s.gender || "") +
+      "&intent=" + encodeURIComponent(s.intent || "");
+    a.textContent = "לפתוח ספר נוסף עבור " + who;
+    a.style.display = "";
   }
 
   function backToBook() {
@@ -1234,7 +1292,12 @@ body.thr-reading{padding-bottom:0}
     return refresh().then(loadSuggest);
   }
   // „לקרוא עוד" - חזרה לעמוד הספר, לפרק המוצע הבא
-  $("end-more").addEventListener("click", function () { backToBook(); });
+  $("end-more").addEventListener("click", function () {
+    var i = CARD_IDX;
+    if (i == null) { backToBook(); return; }
+    SEL = []; DONE_NOW = []; ALREADY_NOW = []; OVERFLOW_NOW = []; CLOSED_NOW = false;
+    startReading(fromHere(i));
+  });
   // „לראות את התקדמות הספר" - לפס ההתקדמות שבראש הספר
   $("end-back").addEventListener("click", function () {
     backToBook();
@@ -1323,6 +1386,7 @@ body.thr-reading{padding-bottom:0}
           if (shut && /^https:\/\/t\.hamikdash\.co\.il\//.test(STATE.generalUrl || "")) $("mych-klali").href = STATE.generalUrl;
           if (shut) { $("resume").style.display = "none"; $("chooser-open-wrap").style.display = "none"; $("chooser").hidden = true; $("printed").style.display = "none"; }
           $("mych-klali").style.display = STATE && STATE.kind === "klali" ? "none" : "";
+          reopenLink($("mych-reopen"), shut);
           return;
         }
         $("mych-done").style.display = "none";

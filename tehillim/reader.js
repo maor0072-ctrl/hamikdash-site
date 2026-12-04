@@ -134,7 +134,7 @@
     var data = opts.units || [];
     var U = data.map(function (d, k) {
       return { d: d, k: k, sec: null, txt: null, btn: null, note: null, words: 0, read: !!d.read, pending: null,
-               sawStart: false, visMs: 0, passed: false, rendered: false };
+               sawStart: false, sawEnd: false, visMs: 0, passed: false, rendered: false };
     });
     var byKey = {};
     U.forEach(function (u) { byKey[String(u.d.key)] = u; });
@@ -355,8 +355,18 @@
       done.then(function () { INFLIGHT = INFLIGHT.filter(function (x) { return x !== done; }); });
       return done;
     }
+    // יציאה (חץ, מעבר אפליקציה, סגירה) אחרי שהפרק נקרא עד סופו: נסמן גם בלי גלילה לפרק הבא.
+    // עד 04.12.2026 פרק אחרון שנקרא ויצאו ממנו בלי "סיימתי" לא נספר, שוחרר בחזרה ל"פנוי",
+    // והוצע שוב בכניסה הבאה (יעקב, ספר הרב ברוך בן מרים, פרק לג).
+    function readToEnd(u) {
+      return autoMark && !u.read && !u.pending && u.rendered && u.sawStart && u.sawEnd &&
+        u.visMs >= (u.words / WPS) * 1000;
+    }
     function flush() {
       var ps = INFLIGHT.slice();
+      U.forEach(function (u) {
+        if (readToEnd(u)) { u.read = true; paintBtn(u); ps.push(send(u, "flush")); }
+      });
       U.forEach(function (u) {
         if (u.pending) { clearTimeout(u.pending); ps.push(send(u, "flush")); }
       });
@@ -383,6 +393,13 @@
             if (f) {
               var fr = f.getBoundingClientRect();
               if (fr.top >= BAR - 4 && fr.top < vh) u.sawStart = true;
+            }
+          }
+          if (!u.sawEnd) {
+            var lv = u.txt.lastElementChild;
+            if (lv) {
+              var lr = lv.getBoundingClientRect();
+              if (lr.bottom > BAR && lr.bottom <= vh) u.sawEnd = true;
             }
           }
         }
@@ -461,6 +478,19 @@
       var rootTop = root.getBoundingClientRect().top + window.pageYOffset;
       window.scrollTo({ top: Math.max(rootTop, y), behavior: "instant" });
     }
+    // פתיחה באמצע פרק (המשך מהמקום האחרון): תחילת הפרק נקראה בכניסה קודמת, ולכן הפרק
+    // נחשב כמי שראה את ההתחלה, והזמן הנדרש נמדד רק על הפסוקים שנשארו. בלי זה פרק שנפתח
+    // מאמצעו לא יכול היה להיסמן לעולם בגלילה (04.12.2026).
+    function resumeFrom(u, verse) {
+      var target = Math.max(u.d.first || 1, verse - 2);
+      if (target <= (u.d.first || 1) || !u.txt) return;
+      u.sawStart = true;
+      var w = 0;
+      Array.prototype.forEach.call(u.txt.querySelectorAll(".thr-v"), function (n) {
+        if (Number(n.dataset.v) >= target) w += (n.textContent || "").split(/\s+/).filter(Boolean).length;
+      });
+      if (w) u.words = w;
+    }
     window.scrollTo({ top: root.getBoundingClientRect().top + window.pageYOffset, behavior: "instant" });
     // היחידות שלפני המקום נבנות קודם, בסדר, ורק אחריהן ממשיכים כרגיל מהמקום עצמו.
     // נכשלה טעינה של אחת מהן - פותחים מהמקום בלי מה שלפניו, כמו קודם, ולא נתקעים.
@@ -479,6 +509,7 @@
     var ready = renderEarlier().then(ensureAhead).then(function () {
       if ((startVerse || (keepEarlier && startIdx > 0)) && U[startIdx] && U[startIdx].rendered) {
         scrollToVerse(U[startIdx], startVerse);
+        resumeFrom(U[startIdx], startVerse);
         return ensureAhead();
       }
     }).then(function () {

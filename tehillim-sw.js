@@ -18,10 +18,11 @@
 //   ה-API וכל השאר      - לא נוגעים, עובר ישר לרשת.
 // גרסה 3 (01.12.2026): ההחלפה ברקע עוקפת את מטמון הדפדפן - ראו staleWhileRevalidate.
 // גרסה 4 (01.12.2026): פרקים חסרים קודם - reader.js ו-reader.css חדשים.
+// גרסה 5 (04.12.2026): reader.js - פרק שנקרא עד סופו נספר גם ביציאה בלי "סיימתי".
 // להחלפת גרסה: להעלות את VERSION. מטמונים ישנים נמחקים ב-activate, והטקסטים
 // מחוממים מחדש מעצמם בביקור הבא (install.js שולח warm-texts מכל דף).
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = "tehillim-" + VERSION;
 const TEXT_COUNT = 171; // tehillim/text/0.json עד 170.json
 

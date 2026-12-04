@@ -1377,6 +1377,8 @@ body.thr-reading{padding-bottom:0}
     return fetch(API + "/api/book/" + TOKEN + op, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      // keepalive: סימון שנשלח ברגע היציאה מהאפליקציה לא ייחתך באמצע (04.12.2026)
+      keepalive: true,
       body: JSON.stringify(body)
     }).then(function (r) { return r.json(); });
   }

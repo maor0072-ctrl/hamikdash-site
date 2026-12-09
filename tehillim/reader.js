@@ -44,6 +44,26 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+
+  // קרי וכתיב: בטקסט "כתיב [קרי]" או "כתיב [קרי1] [קרי2]". מוצג הקרי בגודל מלא ובלי סוגריים,
+  // והכתיב באותיות קטנות ובהירות אחריו (אושר על ידי יעקב 09.12.2026, דף הדוגמה draft-kq.html).
+  // הכתיב הוא האותיות שאין בהן ניקוד; מילה מנוקדת שמחוברת אליו במקף נשארת במקומה.
+  var KQ = /(^|\s)([^\s\[]*?)([א-ת]+)(־?)\s?((?:\[[^\]]+\]\s?)+)/g;
+  function kqMark(t) {
+    return String(t).replace(KQ, function (m, sp, pre, k, mq, qs) {
+      var q = qs.replace(/\]\s?$/, "").replace(/^\[/, "").split(/\]\s?\[/).join(" ");
+      return sp + pre + q + "\u0001" + k + "\u0002" + (/\s$/.test(qs) ? " " : "");
+    });
+  }
+  function kqHtml(h) { return h.replace(/\u0001([^\u0002]*)\u0002/g, " <span class='thr-ktiv'>$1</span>"); }
+  // פסוק אחד כ-HTML: מספר הפסוק דבוק למילה הראשונה, והקרי והכתיב מסומנים.
+  function verseHtml(text, n) {
+    var t = kqMark(String(text).trim()), sp = t.indexOf(" ");
+    var w1 = sp === -1 ? t : t.slice(0, sp), rest = sp === -1 ? "" : t.slice(sp);
+    return kqHtml("<span class='thr-v' data-v='" + n + "'><span class='thr-lead'><span class='thr-vn' aria-hidden='true'>" +
+      heb(n) + "</span>" + esc(w1) + "</span>" + esc(rest) + "</span>");
+  }
+
   function el(tag, cls, html) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -199,12 +219,6 @@
     lg.addEventListener("click", function () { size = applySize(size + STEP, true); saveSize(size, sizeKey); tick(); });
 
     // ---------- בניית יחידה ----------
-    function verseHtml(text, n) {
-      var t = String(text).trim(), sp = t.indexOf(" ");
-      var w1 = sp === -1 ? t : t.slice(0, sp), rest = sp === -1 ? "" : t.slice(sp);
-      return "<span class='thr-v' data-v='" + n + "'><span class='thr-lead'><span class='thr-vn' aria-hidden='true'>" +
-        heb(n) + "</span>" + esc(w1) + "</span>" + esc(rest) + "</span>";
-    }
     function doneLabel(u) { return "סיימתי את פרק " + u.d.name; }
     function okLabel(u) { return "\u2713 " + u.d.name + " נקרא"; }
     function paintBtn(u) {
@@ -232,7 +246,7 @@
       var html = verses.map(function (v, j) { return verseHtml(v, first + j); }).join(" ");
       u.txt = el("p", "thr-txt", html);
       sec.appendChild(u.txt);
-      u.words = verses.join(" ").split(/\s+/).filter(Boolean).length;
+      u.words = verses.join(" ").replace(/\[[^\]]*\]/g, "").split(/\s+/).filter(Boolean).length;
       if (doneButton) {
         var seam = el("div", "thr-seam");
         u.btn = el("button", "thr-done");
@@ -566,6 +580,7 @@
     create: create,
     bookUnits: bookUnits,
     heb: heb,
+    verseHtml: verseHtml,
     hebName: hebName,
     LETTERS: LETTERS,
     getSize: getSize,

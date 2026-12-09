@@ -690,11 +690,7 @@ let cur = null, isYday = false, rdr = null, saveT = 0, unitKeys = [];
 // הכרעה (23.11.2026): בתהילים האישי אין "סיימתי" ואין סימון בגלילה עם חלון ביטול (doneButton:false,
 // autoMark:false). הרשימה היא של הקורא עצמו ואין בה תפיסת פרקים או סבב משותף, כך שכפתור לכל פרק רק
 // מוסיף עצירה; הספירה למונה הגלובלי נשארת כמו שהייתה - פרק שעברו את סופו נספר, וסוף הקריאה סופר הכול.
-function vHtml(text, n) {
-  const t = String(text).trim(), sp = t.indexOf(" ");
-  const w1 = sp === -1 ? t : t.slice(0, sp), rest = sp === -1 ? "" : t.slice(sp);
-  return "<span class='thr-v' data-v='" + n + "'><span class='thr-lead'><span class='thr-vn' aria-hidden='true'>" + THReader.heb(n) + "</span>" + esc(w1) + "</span>" + esc(rest) + "</span>";
-}
+function vHtml(text, n) { return THReader.verseHtml(text, n); }
 async function verseBlock(part) {
   const idx = P.unitIndexesFor(part.chapter, units)[0];
   const d = await loadText(idx), off = part.chapter === 119 ? 0 : 0;

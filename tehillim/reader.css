@@ -94,3 +94,6 @@ html[data-theme="dark"] .thr{--thr-paper:#16140f;--thr-ink:#ece4d4;--thr-soft:#b
   --thr-gold-deep:#d9b46a;--thr-line:#3a342a;--thr-tint:#241f17;--thr-ok:#6fbf8c}
 html[data-theme="dark"] .thr-bar{background:rgba(22,20,15,.96)}
 html[data-theme="dark"] body.thr-reading{background:#16140f}
+
+/* הכתיב - מה שכתוב ואין קוראים אותו: אותיות קטנות ובהירות אחרי הקרי (09.12.2026) */
+.thr-ktiv{font-family:"Frank Ruhl Libre",serif;font-size:.55em;font-weight:600;color:#9b8f7c;margin:0 .15em;vertical-align:.15em}

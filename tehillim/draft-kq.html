@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>טיוטה - קרי וכתיב | תהילים ישראל</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://hamikdash.co.il/tehillim/reader.css">
+<style>
+.thr{min-height:0;padding:14px 16px 30px}
+.box{max-width:620px;margin:0 auto}
+.intro{font-size:16px;line-height:1.6;margin:0 0 10px}
+.lbl{font-size:15px;font-weight:700;color:#7a5a22;margin:22px 0 4px;border-top:1px solid #e8dfcf;padding-top:14px}
+/* הכתיב - מה שכתוב ואין קוראים אותו: אותיות קטנות ובהירות אחרי הקרי */
+.thr-ktiv{font-family:"Frank Ruhl Libre",serif;font-size:.55em;font-weight:600;color:#9b8f7c;margin:0 .15em;vertical-align:.15em}
+.old .thr-ktiv{display:none}
+</style>
+</head>
+<body>
+<div class="thr"><div class="box">
+  <p class="intro"><b>דף לדוגמה - קרי וכתיב.</b> הדף אינו חלק מהאתר. למטה פרק י' פעמיים: קודם כמו שהוא היום באתר, ואחריו בתצוגה החדשה - מה שקוראים בגודל מלא ובלי סוגריים, ומה שכתוב ולא קוראים באותיות קטנות ובהירות אחריו. בפרק הזה יש חמישה מקומות כאלה, כולל שני המקרים המסובכים: "ודכה" שנקרא "ידכה", ו"חלכאים" שנקרא בשתי מילים "חיל כאים".</p>
+
+  <p class="lbl">כמו היום באתר</p>
+  <p class="thr-txt old" id="old"></p>
+
+  <p class="lbl">בתצוגה החדשה</p>
+  <p class="thr-txt" id="neu"></p>
+</div></div>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var ONES = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"], TENS = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
+  function heb(n) { if (n === 15) return "טו"; if (n === 16) return "טז"; return TENS[Math.floor(n / 10)] + ONES[n % 10]; }
+
+  // קרי וכתיב: "כתיב [קרי]" או "כתיב [קרי1] [קרי2]". הכתיב הוא האותיות שאין בהן ניקוד,
+  // ואם לפניהן מילה מנוקדת שמחוברת במקף (אֶת־דברוו) היא נשארת במקומה.
+  var KQ = /(^|\s)([^\s\[]*?)([א-ת]+)(־?)\s?((?:\[[^\]]+\]\s?)+)/g;
+  function mark(t) {
+    return t.replace(KQ, function (m, sp, pre, k, mq, qs) {
+      var q = qs.replace(/\]\s?$/, "").replace(/^\[/, "").split(/\]\s?\[/).join(" ");
+      return sp + pre + q + "\u0001" + k + "\u0002" + (/\s$/.test(qs) ? " " : "");
+    });
+  }
+  function kqHtml(h) { return h.replace(/\u0001([^\u0002]*)\u0002/g, " <span class='thr-ktiv'>$1</span>"); }
+  function verseHtml(text, n, kq) {
+    var t = String(text).trim();
+    if (kq) t = mark(t);
+    var sp = t.indexOf(" ");
+    var w1 = sp === -1 ? t : t.slice(0, sp), rest = sp === -1 ? "" : t.slice(sp);
+    var h = "<span class='thr-v'><span class='thr-lead'><span class='thr-vn'>" + heb(n) + "</span>" + esc(w1) + "</span>" + esc(rest) + "</span>";
+    return kq ? kqHtml(h) : h;
+  }
+  fetch("https://hamikdash.co.il/tehillim/text/9.json").then(function (r) { return r.json(); }).then(function (d) {
+    document.getElementById("old").innerHTML = d.verses.map(function (v, j) { return verseHtml(v, j + 1, false); }).join(" ");
+    document.getElementById("neu").innerHTML = d.verses.map(function (v, j) { return verseHtml(v, j + 1, true); }).join(" ");
+  });
+})();
+</script>
+</body>
+</html>

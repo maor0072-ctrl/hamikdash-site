@@ -431,6 +431,24 @@ async function saveSubmitter(env, ownerKey, data, isFix) {
       }
     }
   }
+  // דגלים שיעקב סימן על המוסר (vip, no_ask וכו׳) עוברים להגשה הבאה. בלי זה
+  // כל הגשה חדשה מחקה אותם בשקט, ו"את כל השמות שמסר או שימסור - VIP"
+  // (יעקב, 11.12.2026) היה מחזיק רק עד המסירה הבאה. `removed` לא עובר:
+  // מי שמוסר שוב חזר.
+  if (prev) {
+    try {
+      const old = JSON.parse(prev) || {};
+      for (const f of ["vip", "no_ask", "no_mail", "unreachable"]) {
+        for (const k of [f, f + "_since", f + "_reason"]) {
+          if (old[k] !== undefined && data[k] === undefined) {
+            data = Object.assign({}, data, { [k]: old[k] });
+          }
+        }
+      }
+    } catch (e) {
+      console.log("flag carry failed", String(e).slice(0, 200));
+    }
+  }
   await env.NAMES.put("sub:" + ownerKey, JSON.stringify(data));
   // המספר הכולל **אחרי** המיזוג, ולא אורך המנה הנוכחית. מייל האישור אומר
   // „עד כה שלחתם N שמות", ובמסירה שנייה המנה לבדה הייתה אומרת מספר קטן

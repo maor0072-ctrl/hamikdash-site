@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הספרים שפתחתי | תהילים ישראל</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://hamikdash.co.il/assets/style.css">
+<link rel="icon" href="https://hamikdash.co.il/assets/favicon.png" sizes="any">
+<meta name="theme-color" content="#faf7f1">
+<style>
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px 20px;margin:0 auto 18px;max-width:760px}
+.tiny{font-size:14px;color:var(--ink-soft)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:17px}
+.field input{width:100%;font-family:inherit;font-size:18px;color:var(--ink);background:#fff;
+  border:2px solid var(--gold);border-radius:8px;padding:12px 14px}
+.field small{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
+.big-btn{width:100%;min-height:54px;font-family:inherit;font-weight:800;font-size:18px;cursor:pointer;
+  border:0;border-radius:8px;background:var(--gold);color:#fff;padding:12px 16px}
+.big-btn:hover{background:var(--gold-deep)}
+.form-msg{margin-top:14px;padding:13px 16px;border-radius:8px;font-size:16px;display:none}
+.form-msg.err{display:block;background:#fdecea;border-right:4px solid #c0392b;color:#7b241c}
+.bk h2{font-size:20px;margin:0 0 4px;line-height:1.4}
+.bk .st{font-size:15px;color:var(--ink-soft);margin:0 0 12px;line-height:1.7}
+.bk .st b{color:var(--gold-deep)}
+.bk .row{display:flex;flex-wrap:wrap;gap:10px}
+.bk a.lnk,.bk button{font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;border-radius:8px;
+  padding:11px 14px;text-decoration:none;border:2px solid var(--gold);background:#fff;color:var(--gold-deep)}
+.bk button.stop{border-color:#b8a98a;color:var(--ink)}
+.bk button.shut{border-color:#c0392b;color:#7b241c}
+.bk button.shut.sure{background:#c0392b;color:#fff}
+.bk .msg{margin-top:10px;font-size:15px}
+.bk.closed{opacity:.75}
+h2.grp{max-width:760px;margin:26px auto 10px;font-size:18px;color:var(--ink-soft)}
+.hidden{display:none}
+.spinner{text-align:center;padding:50px 20px;color:var(--ink-soft)}
+@media(max-width:560px){.bk .row a.lnk,.bk .row button{flex:1 1 100%;text-align:center}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <a href="https://hamikdash.co.il/"><span class="brand-name">אורות האמונה - בני משה</span></a>
+      <span class="brand-sub">בראשות הרב יעקב מאור</span>
+    </div>
+    <nav class="nav">
+      <!-- nav:start -->
+      <a href="https://hamikdash.co.il/">בית</a>
+      <a href="https://hamikdash.co.il/about.html">אודות</a>
+      <details class="navdrop active"><summary><a href="https://hamikdash.co.il/tefilot/">שמע רפא ומשאלות</a></summary><ul><li><a href="https://hamikdash.co.il/refua.html">רפואה ושאר משאלות</a></li><li><a href="https://hamikdash.co.il/shema.html">שמע ישראל</a></li><li><a href="https://hamikdash.co.il/tehillim.html">תהילים ישראל</a></li><li><a href="https://hamikdash.co.il/pidyon-nefesh/">פדיון נפש</a></li><li><a href="https://hamikdash.co.il/neshama.html">עילוי נשמה</a></li></ul></details>
+      <a href="https://hamikdash.co.il/neshama.html">עילוי נשמות</a>
+      <details class="navdrop"><summary><a href="https://hamikdash.co.il/chagim/">חגים</a></summary><ul><li><a href="https://hamikdash.co.il/chagim/yom-kippur/">יום כיפור</a></li><li><a href="https://hamikdash.co.il/chagim/rosh-hashana/">ראש השנה</a></li><li><a href="https://hamikdash.co.il/chagim/sukkot/">סוכות תשפ"ז</a></li><li><a href="https://hamikdash.co.il/chagim/chanukah/">חנוכה</a></li><li><a href="https://hamikdash.co.il/chagim/pesach/">פסח תשפ"ז</a></li><li><a href="https://hamikdash.co.il/chagim/tzomot/">צומות ותעניות ציבור</a></li></ul></details>
+      <details class="navdrop"><summary><a href="https://hamikdash.co.il/torah.html">תוכן תורני</a></summary><ul><li><a href="https://hamikdash.co.il/torah/bitachon-vehishtadlut.html">ביטחון והשתדלות</a></li><li><a href="https://hamikdash.co.il/torah/tefila-shelo-nenata.html">תפילה שלא נענתה</a></li><li><a href="https://hamikdash.co.il/torah/chinuch-yeladim.html">חינוך ילדים</a></li><li><a href="https://hamikdash.co.il/torah/zugiyut-vekaas.html">זוגיות וכעס</a></li><li><a href="https://hamikdash.co.il/torah/ahavat-chinam.html">אהבת חינם</a></li><li><a href="https://hamikdash.co.il/torah/shabbat-vebayit.html">שבת ובית</a></li><li><a href="https://hamikdash.co.il/torah/parasha.html">פרשת השבוע מתוך השיעור</a></li><li><a href="https://hamikdash.co.il/hilula.html">סגולות היום · הילולת צדיקים</a></li><li><a href="https://chok.reshimu.co.il">חוק לישראל - הלימוד היומי</a></li><li><a href="https://chok.reshimu.co.il/app">אפליקציית חוק לישראל לטלפון</a></li><li><a href="https://chat.whatsapp.com/KGNs9XVb2PyKDY3ozkRuNo">הרשמה לוואטסאפ הסגולות וההילולות</a></li></ul></details>
+      <a href="https://hamikdash.co.il/videos/">שיעורים וסרטונים</a>
+      <a href="https://hamikdash.co.il/contact.html">יצירת קשר</a>
+      <a href="https://hamikdash.co.il/donate.html" class="nav-donate">לתרומה</a>
+      <!-- nav:end -->
+    </nav>
+  </div>
+</header>
+
+<div style="padding:28px 18px 60px">
+  <div class="card">
+    <h1 style="margin:0 0 6px;font-size:26px">הספרים שפתחתי</h1>
+    <p style="margin:0">כאן אפשר לסגור ספר שהסתיים, או לקבוע שהקריאה תסתיים בסוף הסבב הנוכחי.</p>
+  </div>
+
+  <div class="spinner" id="boot">טוען...</div>
+
+  <div class="card hidden" id="ident">
+    <h2 style="margin:0 0 6px;font-size:20px">זיהוי מי שפתח את הספר</h2>
+    <p class="tiny" style="margin:0 0 16px">רושמים את הטלפון ואת המייל שמסרתם כשפתחתם את הספר, והספרים שלכם יופיעו כאן. המכשיר הזה יזכור אתכם בפעם הבאה.</p>
+    <form id="ident-form" novalidate>
+      <div class="field">
+        <label for="ph">מספר טלפון</label>
+        <input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right">
+        <small>אותו מספר שמסרתם בפתיחת הספר</small>
+      </div>
+      <div class="field">
+        <label for="em">כתובת מייל</label>
+        <input id="em" type="email" inputmode="email" autocomplete="email" dir="ltr" style="text-align:right">
+        <small>אותה כתובת שמסרתם בפתיחת הספר</small>
+      </div>
+      <button type="submit" class="big-btn" id="ident-go">להצגת הספרים שלי</button>
+      <div class="form-msg" id="ident-msg" role="status"></div>
+    </form>
+  </div>
+
+  <div id="list"></div>
+
+  <p class="tiny hidden" id="other-wrap" style="max-width:760px;margin:20px auto 0;text-align:center">
+    <a href="#" id="other">פתחתם ספר עם טלפון או מייל אחרים? לזיהוי נוסף</a>
+  </p>
+  <p class="tiny" style="max-width:760px;margin:14px auto 0;text-align:center">
+    <a href="https://hamikdash.co.il/tehillim.html">לדף תהילים ישראל</a>
+  </p>
+</div>
+
+<script src="https://hamikdash.co.il/tehillim/topics.js"></script>
+<script>
+(function () {
+  "use strict";
+  // ניהול הספרים שפתחתי (יעקב, 15.12.2026): אנשים לא מוצאים את המייל עם קישור הניהול.
+  // שני מקורות: קישורי ניהול שהמכשיר זוכר (th_manage), וזיהוי בטלפון ובמייל של הפותח (th_owner).
+  var API = (location.hostname === "t.hamikdash.co.il" ||
+             location.hostname.indexOf(".workers.dev") !== -1) ? "" : "https://t.hamikdash.co.il";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* גלישה פרטית */ } }
+
+  // קישורי ניהול שהדף הראשי מעביר (הם נשמרו שם, בדומיין אחר) מצטרפים לזיכרון כאן.
+  var man = load("th_manage", {});
+  var m = location.hash.match(/m=([^&]+)/);
+  if (m) {
+    decodeURIComponent(m[1]).split(",").forEach(function (t) {
+      if (/^[A-Za-z0-9_-]{4,24}\.[A-Za-z0-9_-]{10,40}$/.test(t)) man[t.split(".")[0]] = "https://t.hamikdash.co.il/m/" + t;
+    });
+    save("th_manage", man);
+    history.replaceState(null, "", location.pathname);
+  }
+  var OWNERS = load("th_owner", []);
+  var BOOKS = {};
+
+  function tokOf(url) { var i = String(url).indexOf("/m/"); return i < 0 ? "" : String(url).slice(i + 3); }
+  function isShut(b) { return b.status === "closed" && b.closedBy === "owner"; }
+
+  function statusLine(b) {
+    if (isShut(b)) return "הספר נסגר וירד מרשימת הספרים הפתוחים. מה שנקרא בו נשמר.";
+    var s = "פתוח לקריאה" + (b.cycle > 1 ? ", סבב " + b.cycle : "") + ". נקראו <b>" + b.read + "</b> מתוך " + b.total + " חלקים בסבב הזה.";
+    if (b.noRenew) s += "<br>הקריאה תסתיים בסוף הסבב הזה, והספר ייסגר.";
+    else s += "<br>כשהסבב יסתיים, ייפתח סבב נוסף.";
+    return s;
+  }
+
+  function card(id) {
+    var b = BOOKS[id];
+    var h = "<div class='card bk" + (isShut(b) ? " closed" : "") + "' data-id='" + esc(id) + "'>" +
+      "<h2>" + esc(b.label) + "</h2><p class='st'>" + statusLine(b) + "</p><div class='row'>" +
+      "<a class='lnk' href='" + esc(b.manage) + "'>למסך הניהול של הספר</a>";
+    if (!isShut(b)) {
+      h += "<button type='button' class='stop' data-act='norenew'>" +
+        (b.noRenew ? "לבטל, ולפתוח סבב נוסף בסיום" : "לסיים בסוף הסבב הזה") + "</button>" +
+        "<button type='button' class='shut' data-act='shut'>לסגור את הספר עכשיו</button>";
+    }
+    return h + "</div><div class='msg' role='status'></div></div>";
+  }
+
+  function paint() {
+    var ids = Object.keys(BOOKS);
+    var by = function (a, b) { return (BOOKS[b].createdAt || 0) - (BOOKS[a].createdAt || 0); };
+    var open = ids.filter(function (id) { return !isShut(BOOKS[id]); }).sort(by);
+    var shut = ids.filter(function (id) { return isShut(BOOKS[id]); }).sort(by);
+    $("list").innerHTML = open.map(card).join("") +
+      (shut.length ? "<h2 class='grp'>ספרים שנסגרו</h2>" + shut.map(card).join("") : "");
+    $("other-wrap").classList.toggle("hidden", !ids.length);
+  }
+
+  function fromManageState(id, url, s) {
+    var lead = window.TH_LEAD ? window.TH_LEAD(s.intent, s.gender) + " " : "";
+    var who = s.patientName + (s.gender === "f" ? " בת " : " בן ") + s.motherName +
+      (s.intent === "other" && s.intentOther ? " - " + s.intentOther : "");
+    var read = (s.units || []).filter(function (u) { return u.s === "read"; }).length;
+    return { id: id, manage: url, label: lead + who, status: s.status, closedBy: s.closedBy,
+      noRenew: Number(s.noRenew || 0), cycle: Number(s.cycle || 1), read: read,
+      total: (s.units || []).length, createdAt: Number(s.createdAt || 0) };
+  }
+
+  function fetchAll() {
+    var jobs = [];
+    OWNERS.forEach(function (t) {
+      jobs.push(fetch(API + "/api/mine?t=" + encodeURIComponent(t)).then(function (r) { return r.json(); })
+        .then(function (d) { (d && d.ok ? d.books : []).forEach(function (b) { BOOKS[b.id] = b; }); })
+        .catch(function () {}));
+    });
+    Object.keys(man).forEach(function (id) {
+      jobs.push(fetch(API + "/api/manage/" + tokOf(man[id]) + "/state").then(function (r) { return r.json(); })
+        .then(function (s) { if (s && s.ok && s.kind !== "klali" && !BOOKS[id]) BOOKS[id] = fromManageState(id, man[id], s); })
+        .catch(function () {}));
+    });
+    return Promise.all(jobs);
+  }
+
+  $("other").addEventListener("click", function (e) {
+    e.preventDefault();
+    $("ident").classList.remove("hidden");
+    $("ph").focus();
+  });
+
+  $("ident-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("ident-msg");
+    msg.className = "form-msg";
+    var ph = $("ph").value.trim(), em = $("em").value.trim();
+    if (!ph || !em) { msg.className = "form-msg err"; msg.textContent = "צריך למלא גם טלפון וגם מייל."; return; }
+    $("ident-go").disabled = true;
+    fetch(API + "/api/mine", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ phone: ph, email: em }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $("ident-go").disabled = false;
+        if (!d || !d.ok) { msg.className = "form-msg err"; msg.textContent = "הטלפון או המייל אינם כתובים בצורה תקינה. כדאי לבדוק ולנסות שוב."; return; }
+        if (!d.found) {
+          msg.className = "form-msg err";
+          msg.innerHTML = "לא נמצא ספר שנפתח עם הטלפון והמייל האלה יחד. כדאי לבדוק שהם כתובים בדיוק כמו בפתיחת הספר. אם זה עדיין לא מסתדר, אפשר <a href='https://hamikdash.co.il/contact.html'>לפנות אלינו</a>.";
+          return;
+        }
+        if (OWNERS.indexOf(d.owner) < 0) { OWNERS.push(d.owner); save("th_owner", OWNERS); }
+        d.books.forEach(function (b) { BOOKS[b.id] = b; });
+        $("ident").classList.add("hidden");
+        paint();
+      })
+      .catch(function () { $("ident-go").disabled = false; msg.className = "form-msg err"; msg.textContent = "לא הצלחנו להתחבר. כדאי לנסות שוב בעוד רגע."; });
+  });
+
+  $("list").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var el = btn.closest(".bk"), id = el.getAttribute("data-id"), b = BOOKS[id], out = el.querySelector(".msg");
+    var act = btn.getAttribute("data-act"), tok = tokOf(b.manage);
+    if (act === "shut" && !btn.classList.contains("sure")) {
+      btn.classList.add("sure");
+      btn.textContent = "לאשר: הספר ייסגר סופית";
+      out.textContent = "אחרי הסגירה אי אפשר לקחת בו פרקים, והוא יורד מרשימת הספרים הפתוחים. מה שנקרא בו נשמר.";
+      return;
+    }
+    btn.disabled = true;
+    var body = act === "shut" ? { reason: "stop" } : { on: b.noRenew ? 0 : 1 };
+    fetch(API + "/api/manage/" + tok + "/" + (act === "shut" ? "close" : "norenew"), {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw 0;
+        if (act === "shut") { b.status = "closed"; b.closedBy = "owner"; } else b.noRenew = d.noRenew;
+        paint();
+      })
+      .catch(function () { btn.disabled = false; out.textContent = "הפעולה לא הצליחה. כדאי לנסות שוב."; });
+  });
+
+  fetchAll().then(function () {
+    $("boot").classList.add("hidden");
+    paint();
+    $("ident").classList.toggle("hidden", Object.keys(BOOKS).length > 0);
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7ea7cdf64b4545b1a46d3efbb450f49b"}'></script>
+</body>
+</html>

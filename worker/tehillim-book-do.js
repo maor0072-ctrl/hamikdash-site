@@ -155,6 +155,7 @@ export class BookDO {
       intentOther: this.getMeta("intentOther") || "",
       targetDate: this.getMeta("targetDate") || "",
       openerName: this.getMeta("openerName") || "",
+      noRenew: Number(this.getMeta("noRenew") || 0),
       groupUrl: this.getMeta("groupUrl") || "",
       kind: this.getMeta("kind") || "private",
       title: this.getMeta("title") || "",
@@ -196,6 +197,7 @@ export class BookDO {
       lastMarkAt: Number((last && last.m) || 0),
       cycle: Number(this.getMeta("cycle") || 0),
       cycleStartedAt: Number(this.getMeta("cycleStartedAt") || 0),
+      noRenew: Number(this.getMeta("noRenew") || 0),
       states: states,
     };
   }
@@ -467,6 +469,26 @@ export class BookDO {
     return { ok: true, already: false, closedAt: now, reason: reason || "", note: note || "" };
   }
 
+  // "לסיים אחרי הסבב הזה" (יעקב, 15.12.2026): הספר ממשיך עד שהסבב הנוכחי נשלם,
+  // ואז נסגר במקום להיפתח לסבב נוסף. אפשר לבטל כל עוד הספר לא נסגר.
+  setNoRenew(on) {
+    if (!this.getMeta("createdAt")) return { ok: false, error: "no_book" };
+    if ((this.getMeta("kind") || "") === "klali") return { ok: false, error: "klali" };
+    this.setMeta("noRenew", on ? 1 : 0);
+    return { ok: true, noRenew: on ? 1 : 0 };
+  }
+
+  // פרטי הפותח, לשרת בלבד (מילוי אינדקס הפותחים). לא יוצא בשום נתיב ציבורי.
+  openerInfo() {
+    return {
+      ok: true,
+      exists: !!this.getMeta("createdAt"),
+      phone: this.getMeta("openerPhone") || "",
+      email: this.getMeta("openerEmail") || "",
+      createdAt: Number(this.getMeta("createdAt") || 0),
+    };
+  }
+
   // הרשימה למסך הניהול: מי לקח מה, וכמה סימן.
   roster() {
     const rows = this.sql
@@ -531,6 +553,8 @@ export class BookDO {
     else if (op === "counts") out = this.counts();
     else if (op === "shut") out = this.shut(body.reason, body.note);
     else if (op === "shut-info") out = { ok: true, shut: this.shutInfo() };
+    else if (op === "norenew") out = this.setNoRenew(body.on);
+    else if (op === "opener-info") out = this.openerInfo();
     else out = { ok: false, error: "unknown_op", op: op };
 
     return new Response(JSON.stringify(out), {

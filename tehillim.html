@@ -80,6 +80,11 @@
 .th-resume{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;max-width:760px;
   background:var(--white);border:1.5px solid var(--gold);border-radius:14px;padding:10px 14px;color:var(--ink);line-height:1.4}
 .th-resume[hidden]{display:none}
+.th-manage-mine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;max-width:760px;
+  padding:11px 16px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--ink);text-decoration:none}
+.th-manage-mine b{display:block;font-size:16px}
+.th-manage-mine span span{display:block;font-size:14px;color:var(--ink-soft)}
+.th-manage-mine:hover{text-decoration:none;border-color:var(--gold-deep)}
 .th-resume:hover{text-decoration:none;border-color:var(--gold-deep)}
 .th-resume b{display:block;font-size:17px}.th-resume span{font-size:14px;color:var(--ink-soft)}
 .th-resume i{font-style:normal;color:var(--gold-deep);font-weight:700;font-size:20px}
@@ -250,6 +255,8 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
     </div>
     <!-- "להמשיך מהמקום האחרון": מוצג רק כשמסך הקריאה שמר th_resume = {"url","where"} ב-localStorage -->
     <a class="th-resume" id="th-resume" href="#" hidden><span><b>להמשיך מהמקום האחרון</b><span id="th-resume-where"></span></span><i aria-hidden="true">&#8592;</i></a>
+    <!-- ניהול הספרים שפתחתי (יעקב, 15.12.2026): תמיד מוצג. מעביר את קישורי הניהול שהמכשיר זוכר בדומיין הזה -->
+    <a class="th-manage-mine" id="th-manage-mine" href="https://t.hamikdash.co.il/sefarai"><span><b>ניהול הספרים שפתחתי</b><span>לסגירת ספרים שפתחתם, או לסיום הקריאה בסוף הסבב</span></span><i aria-hidden="true">&#8592;</i></a>
   </div>
 </div>
 
@@ -740,6 +747,16 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
         $("th-resume").hidden = true;
       }
     }).catch(function () { /* נשאר הכפתור */ });
+  })();
+
+  // ---------- ניהול הספרים שפתחתי: קישורי הניהול שנשמרו בדומיין הזה עוברים לדף בתת-הדומיין ----------
+  (function () {
+    var t = [];
+    try {
+      var mm = JSON.parse(localStorage.getItem("th_manage") || "{}") || {};
+      Object.keys(mm).forEach(function (k) { var i = String(mm[k]).indexOf("/m/"); if (i >= 0) t.push(String(mm[k]).slice(i + 3)); });
+    } catch (e) { /* בסדר */ }
+    if (t.length) $("th-manage-mine").href = "https://t.hamikdash.co.il/sefarai#m=" + encodeURIComponent(t.join(","));
   })();
 
   // ---------- תצוגה מקדימה של "X בן/בת Y" ----------

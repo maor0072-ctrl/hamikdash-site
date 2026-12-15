@@ -154,6 +154,41 @@ async function manageToken(bookId, secret) {
   return bookId + "." + (await manageSig(bookId, secret));
 }
 
+// ===== ניהול הספרים שפתחתי (יעקב, 15.12.2026) =====
+// אנשים לא מוצאים את המייל עם קישור הניהול. מי שמוסר את הטלפון ואת המייל
+// שמסר בפתיחת הספר מקבל את כל הספרים שפתח, ואת טוקן הבעלים לשמירה במכשיר.
+function normPhone(v) {
+  return String(v || "").replace(/[^0-9]/g, "").replace(/^972/, "0");
+}
+function normEmail(v) {
+  return String(v || "").trim().toLowerCase().slice(0, 80);
+}
+async function openerKeys(phone, email, secret) {
+  const ph = normPhone(phone);
+  const em = normEmail(email);
+  if (!/^0\d{8,9}$/.test(ph) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return null;
+  return {
+    okey: (await manageSig("op:" + ph, secret)).slice(0, 20),
+    ekey: (await manageSig("oe:" + em, secret)).slice(0, 20),
+  };
+}
+async function ownerToken(k, secret) {
+  return k.okey + "." + k.ekey + "." + (await manageSig("own:" + k.okey + "." + k.ekey, secret));
+}
+async function ownerFromToken(t, secret) {
+  const parts = String(t || "").split(".");
+  if (parts.length !== 3) return null;
+  const want = await manageSig("own:" + parts[0] + "." + parts[1], secret);
+  if (!sameSig(parts[2], want)) return null;
+  return { okey: parts[0], ekey: parts[1] };
+}
+async function openerIndexAdd(env, bookId, phone, email, at) {
+  const k = await openerKeys(phone, email, env.TEHILLIM_TOKEN_SECRET);
+  if (!k) return false;
+  await doCall(counter(env), "opener-add", { okey: k.okey, ekey: k.ekey, bookId: bookId, at: at });
+  return true;
+}
+
 // השוואה בזמן קבוע. השוואת מחרוזות רגילה מדליפה כמה תווים התאימו.
 function sameSig(a, b) {
   if (a.length !== b.length) return false;
@@ -501,6 +536,11 @@ async function createBook(request, env, origin) {
   } catch (e) {
     /* המונה אינו קריטי לפתיחת ספר */
   }
+  try {
+    await openerIndexAdd(env, id, openerPhone, openerEmail, Date.now());
+  } catch (e) {
+    /* האינדקס משלים את קישור הניהול שבמייל, ואינו מכשיל פתיחה */
+  }
 
   // רישום בקטלוג הציבורי רק בהסכמה מפורשת של הפותח. כשל ברישום אינו
   // מכשיל את פתיחת הספר: הפותח יכול להפעיל אותו אחר כך ממסך הניהול.
@@ -717,6 +757,74 @@ async function handleApi(request, url, env, origin) {
     return json({ ok: true, rk: rk, known: person.known, first: person.first, marked: person.marked }, 200, origin);
   }
 
+  // ניהול הספרים שפתחתי: POST {phone, email} או GET ?t=<טוקן בעלים>.
+  // תשובה זהה כשאין התאמה וכשאין ספרים, כדי לא לאשר לזר שטלפון מסוים פתח ספר.
+  if (parts[1] === "mine") {
+    const secret = env.TEHILLIM_TOKEN_SECRET;
+    if (!secret) return fail("no_secret", origin);
+    let k = null;
+    if (request.method === "POST") {
+      let b = {};
+      try {
+        b = await request.json();
+      } catch (e) {
+        b = {};
+      }
+      k = await openerKeys(b.phone, b.email, secret);
+      if (!k) return json({ ok: false, error: "bad_input" }, 400, origin);
+    } else {
+      k = await ownerFromToken(url.searchParams.get("t"), secret);
+      if (!k) return json({ ok: false, error: "bad_token" }, 403, origin);
+    }
+    const ix = await doCall(counter(env), "opener-books", k);
+    const books = [];
+    for (const it of (ix && ix.ok ? ix.books : []).slice(0, 60)) {
+      const c = await doCall(book(env, it.id), "counts", {});
+      if (!c || !c.exists) continue;
+      const st = String(c.states || "");
+      books.push({
+        id: it.id,
+        manage: SHORT + "/m/" + (await manageToken(it.id, secret)),
+        open: SHORT + "/" + (await publicToken(it.id)),
+        label: labelFor(Object.assign({ id: it.id }, c)),
+        status: c.status,
+        closedBy: c.closedBy,
+        noRenew: Number(c.noRenew || 0),
+        cycle: Number(c.cycle || 1),
+        read: (st.match(/r/g) || []).length,
+        total: st.length,
+        createdAt: Number(c.createdAt || 0),
+      });
+    }
+    if (!books.length) return json({ ok: true, found: 0, books: [] }, 200, origin);
+    return json({ ok: true, found: books.length, owner: await ownerToken(k, secret), books: books }, 200, origin);
+  }
+
+  // מילוי אינדקס הפותחים לאחור: כל ספר שהקטלוג הכיר, ועוד מזהים שנמסרו בגוף.
+  // מוגן בסוד עצמו בכותרת, כי הוא קורא פרטי פותחים.
+  if (parts[1] === "admin" && parts[2] === "openers-backfill" && request.method === "POST") {
+    const secret = env.TEHILLIM_TOKEN_SECRET;
+    if (!secret || !sameSig(String(request.headers.get("x-admin") || ""), secret)) {
+      return json({ ok: false, error: "forbidden" }, 403, origin);
+    }
+    let b = {};
+    try {
+      b = await request.json();
+    } catch (e) {
+      b = {};
+    }
+    const all = await doCall(counter(env), "catalog-all", {});
+    const ids = Array.from(new Set([].concat(all && all.ok ? all.ids : [], Array.isArray(b.ids) ? b.ids : [])))
+      .filter((id) => ID_RE.test(id) && id !== KLALI_ID);
+    let added = 0, skipped = 0;
+    for (const id of ids) {
+      const o = await doCall(book(env, id), "opener-info", {});
+      if (o && o.exists && (await openerIndexAdd(env, id, o.phone, o.email, o.createdAt))) added++;
+      else skipped++;
+    }
+    return json({ ok: true, scanned: ids.length, added: added, skipped: skipped }, 200, origin);
+  }
+
   if (parts[1] === "stats") {
     const s = await doCall(counter(env), "stats", {});
     if (s && s.ok) {
@@ -912,6 +1020,25 @@ async function handleApi(request, url, env, origin) {
           /* המונה אינו קריטי לסימון */
         }
       }
+      // הפותח ביקש לסיים אחרי הסבב הזה: הספר נסגר במקום להיפתח לסבב נוסף.
+      if (r.ok && r.closed && p.b !== KLALI_ID) {
+        try {
+          const c = await doCall(stub, "counts", {});
+          if (c && Number(c.noRenew) === 1) {
+            await doCall(stub, "shut", { reason: "filled", note: "" });
+            try {
+              await doCall(counter(env), "ner-del", { bookId: p.b });
+              await doCall(counter(env), "catalog-set", { bookId: p.b, listed: 0 });
+            } catch (e) {
+              /* הקטלוג מסנן לפי status בכל מקרה */
+            }
+            r.finished = true;
+            return json(r, 200, origin);
+          }
+        } catch (e) {
+          /* בכשל - ממשיכים לסבב נוסף כרגיל, ולא נועלים ספר בטעות */
+        }
+      }
       if (r.ok && r.closed) {
         r.reopened = true;
         try {
@@ -1037,6 +1164,13 @@ async function handleApi(request, url, env, origin) {
       const r = await doCall(stub, "extend", { targetDate: cleanFree(b.targetDate, 20) });
       return json(r, 200, origin);
     }
+
+    // "לסיים אחרי הסבב הזה": גוף {on: 1|0}.
+    if (op === "norenew" && request.method === "POST") {
+      if (p.b === KLALI_ID) return json({ ok: false, error: "klali" }, 403, origin);
+      const r = await doCall(stub, "norenew", { on: b.on ? 1 : 0 });
+      return json(r, r && r.ok ? 200 : 400, origin);
+    }
   }
 
   return json({ ok: false, error: "not_found" }, 404, origin);
@@ -1087,6 +1221,10 @@ export default {
       }
       if (url.pathname.startsWith("/m/")) {
         return servePage("/tehillim/manage.html");
+      }
+      // הספרים שפתחתי (יעקב, 15.12.2026): כפתור קבוע בדף הראשי מוביל לכאן.
+      if (url.pathname === "/sefarai" || url.pathname === "/sefarai/") {
+        return servePage("/tehillim/mine.html");
       }
       if (url.pathname === "/kvutza" || url.pathname === "/kvutza/") {
         const g = await currentGroup();

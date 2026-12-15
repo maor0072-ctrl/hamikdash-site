@@ -223,6 +223,41 @@ export class CounterDO {
     return { ok: true, books: rows.map((r) => ({ id: r.bookId, addedAt: Number(r.addedAt) })) };
   }
 
+  // ניהול הספרים שפתחתי (יעקב, 15.12.2026): אינדקס פותחים -> ספרים.
+  // okey נגזר מהטלפון ו-ekey מהמייל, שניהם HMAC בצד השרת; הערכים עצמם לא נשמרים.
+  // הזיהוי דורש את שניהם יחד, כמו שנמסרו בפתיחת הספר.
+  openersTable() {
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS openers (" +
+        "okey TEXT NOT NULL, ekey TEXT NOT NULL, bookId TEXT NOT NULL, addedAt INTEGER NOT NULL, " +
+        "PRIMARY KEY (okey, ekey, bookId))"
+    );
+  }
+
+  openerAdd(okey, ekey, bookId, at) {
+    if (!okey || !ekey || !bookId) return { ok: false, error: "bad" };
+    this.openersTable();
+    this.sql.exec(
+      "INSERT OR IGNORE INTO openers (okey, ekey, bookId, addedAt) VALUES (?, ?, ?, ?)",
+      okey, ekey, bookId, Number(at) || Date.now()
+    );
+    return { ok: true };
+  }
+
+  openerBooks(okey, ekey) {
+    this.openersTable();
+    const rows = this.sql
+      .exec("SELECT bookId, addedAt FROM openers WHERE okey = ? AND ekey = ? ORDER BY addedAt DESC LIMIT 100", okey || "", ekey || "")
+      .toArray();
+    return { ok: true, books: rows.map((r) => ({ id: r.bookId, addedAt: Number(r.addedAt) })) };
+  }
+
+  // כל הספרים שהקטלוג הכיר אי פעם (גם שירדו ממנו), למילוי האינדקס לאחור.
+  catalogAll() {
+    const rows = this.sql.exec("SELECT bookId FROM catalog").toArray();
+    return { ok: true, ids: rows.map((r) => r.bookId) };
+  }
+
   stats() {
     const k = this.keys(Date.now());
     return {
@@ -264,6 +299,9 @@ export class CounterDO {
     else if (op === "ner-set") out = this.nerSet(body.bookId, body.label, body.days);
     else if (op === "ner-del") out = this.nerDel(body.bookId);
     else if (op === "ner-list") out = this.nerList();
+    else if (op === "opener-add") out = this.openerAdd(body.okey, body.ekey, body.bookId, body.at);
+    else if (op === "opener-books") out = this.openerBooks(body.okey, body.ekey);
+    else if (op === "catalog-all") out = this.catalogAll();
     // תהילים אישי: רשימות אישיות, במופע נפרד בשם "personal" (ראה tehillim-personal.js).
     // הטבלה נוצרת רק כשה-op מגיע, ולכן המופע "global" לא מקבל אותה.
     else if (op.startsWith("plist-")) out = personalOp(this.sql, op, body);

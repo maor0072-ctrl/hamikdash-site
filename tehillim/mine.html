@@ -135,7 +135,7 @@ h2.grp{max-width:760px;margin:26px auto 10px;font-size:18px;color:var(--ink-soft
 
   function statusLine(b) {
     if (isShut(b)) return "הספר נסגר וירד מרשימת הספרים הפתוחים. מה שנקרא בו נשמר.";
-    var s = "פתוח לקריאה" + (b.cycle > 1 ? ", סבב " + b.cycle : "") + ". נקראו <b>" + b.read + "</b> מתוך " + b.total + " חלקים בסבב הזה.";
+    var s = "פתוח לקריאה" + (b.cycle > 1 ? ", סבב " + b.cycle : "") + ". הסבב הזה הושלם ב-<b>" + (b.total ? Math.floor(100 * b.read / b.total) : 0) + "%</b>.";
     if (b.noRenew) s += "<br>הקריאה תסתיים בסוף הסבב הזה, והספר ייסגר.";
     else s += "<br>כשהסבב יסתיים, ייפתח סבב נוסף.";
     return s;

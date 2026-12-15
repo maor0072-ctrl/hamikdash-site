@@ -971,6 +971,7 @@ body.thr-reading{padding-bottom:0}
   }
   function placeKey() { return "th_place:" + TOKEN; }
   function savePlace(p) {
+    if (STATE && STATE.status === "closed" && STATE.kind !== "klali") return;
     try {
       localStorage.setItem(placeKey(), JSON.stringify({ i: p.key, v: p.verse, t: Date.now() }));
       // החוזה עם הדף הראשי (יומן הבנייה 23.11.2026): th_resume = {url, where}. הכתובת נושאת
@@ -1494,6 +1495,11 @@ body.thr-reading{padding-bottom:0}
         $("quiet-note").style.display = "";
         $("invite-grid").style.display = "";
         if (d.status === "closed" && d.kind !== "klali") {
+          // ספר סגור לא נשאר בכפתור "להמשיך מהמקום האחרון" בדף הראשי (יעקב, 15.12.2026)
+          try {
+            var rs = JSON.parse(localStorage.getItem("th_resume") || "null");
+            if (rs && typeof rs.url === "string" && rs.url.indexOf("/" + TOKEN + "#") !== -1) localStorage.removeItem("th_resume");
+          } catch (e) { /* בסדר */ }
           $("bk-meta").textContent = d.closedBy === "owner" ? "הספר נסגר לבקשת מי שפתח אותו."
             : "הספר הושלם. ישר כוח לכל מי שקרא.";
         }

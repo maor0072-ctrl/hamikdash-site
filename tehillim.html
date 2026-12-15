@@ -731,6 +731,15 @@ body.thr-reading section.wrap{padding:0!important;max-width:none}
     $("th-resume").href = r.url;
     $("th-resume-where").textContent = String(r.where || "").slice(0, 80);
     $("th-resume").hidden = false;
+    // ספר שנסגר מאז יוצא מהכפתור גם בלי לפתוח אותו שוב (יעקב, 15.12.2026)
+    var m = r.url.match(/^https:\/\/t\.hamikdash\.co\.il\/([A-Za-z0-9_-]+)#/);
+    if (!m) return;
+    fetch(API + "/api/book/" + m[1] + "/state").then(function (x) { return x.json(); }).then(function (d) {
+      if (d && d.status === "closed" && d.kind !== "klali") {
+        localStorage.removeItem("th_resume");
+        $("th-resume").hidden = true;
+      }
+    }).catch(function () { /* נשאר הכפתור */ });
   })();
 
   // ---------- תצוגה מקדימה של "X בן/בת Y" ----------

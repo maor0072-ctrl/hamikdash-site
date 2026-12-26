@@ -196,6 +196,7 @@
   'use strict';
   // All editable form copy is centralized here. The surrounding site shell is preserved.
   const TEXT = {
+    prefillLead:'אלה השמות שכתבתם בהערה לתרומה. כדי שייכנסו לרשימת התפילה, בדקו שהם נכונים, השלימו מה שחסר ואשרו בשלב הבא.',
     title:'רפואה ושאר משאלות', stepNames:'שלב 1 מתוך 2', stepMe:'שלב 2 מתוך 2',
     intro:'לכל שם בוחרים על מה מתפללים. אפשר למסור כמה שמות שנחוץ.', start:'להוספת שמות לחצו כאן', listLead:'רשימת השמות לתפילה. תשתדלו לפחות להגיד מזמור תהילים למענם.', justAdded:'נוסף לטיוטה - עדיין לא נשלח',
     edit:'תיקון השמות שמסרתם', editRefua:'תיקון השמות לרפואה', editBakasha:'תיקון השמות לשאר בקשות',
@@ -525,6 +526,20 @@
   if(!state.jobs&&/[?&]edit=1(?:&|$)/.test(location.search)){
     if(KINDS.some(k=>cache[k].names.length)){if(!mixedOwners()){startEdit(KINDS);app.scrollIntoView({block:'start'});return;}}
     else{link={email:'',sent:''};message=TEXT.editOtherDevice;messageError=false;}}
+  /* מילוי מראש מהמייל לתורם שכתב שמות בהערת התרומה (27.12.2026, רעיון א): הטופס הוא מקור האמת, ושם מהערה
+     נכנס לרשימה רק כשהתורם עצמו אישר אותו כאן. ?prefill=1 ולכל שם מספר משלו (0 עד 19): t0=refua|bakasha, name0, g0=m|f,
+     parent0, req0 (לבקשה). מספר ולא חזרה על אותו מפתח, כי שדה ריק או חסר היה מזיז את כל השמות שאחריו. פרטי התורם: dn, dp, de. הכתובת נמחקת מיד, כדי שהפרטים לא יעברו הלאה בשיתוף. */
+  {const qp=new URLSearchParams(location.search);
+    if(!state.jobs&&qp.get('prefill')==='1'&&String(qp.get('name0')||'').trim()){
+      try{history.replaceState(null,'',location.pathname);}catch(e){}
+      const cut=(v,max)=>String(v||'').trim().slice(0,max);
+      state=initial();state.stage='names';
+      for(let i=0;i<20;i++){const nm=cut(qp.get('name'+i),120);if(!nm)continue;const n=blank();n.name=nm;n.parent=cut(qp.get('parent'+i),120);
+        const g=qp.get('g'+i);n.gender=g==='m'||g==='f'?g:'';n.type=({refua:'refua',bakasha:'bakasha',wishes:'bakasha'})[qp.get('t'+i)]||'';
+        if(n.type==='bakasha')n.request=cut(qp.get('req'+i),MAX_REQUEST);state.items.push(n);}
+      const me=state.me;if(qp.get('dn'))me.name=cut(qp.get('dn'),120);if(qp.get('dp'))me.phone=cut(qp.get('dp'),30);if(qp.get('de'))me.email=cut(qp.get('de'),200);
+      const incomplete=state.items.find(n=>!n.name||!n.parent||!n.gender||!n.type||(n.type==='bakasha'&&!String(n.request||'').trim()));
+      state.active=incomplete?incomplete.id:null;flash=TEXT.prefillLead;persist();render();app.scrollIntoView({block:'start'});return;}}
   // קישור ישיר לסוג בקשה: refua.html?type=wishes או #wishes פותח את הטופס על „שאר בקשות", ו-refua על „רפואה שלמה".
   if(!state.jobs){const want=(new URLSearchParams(location.search).get('type')||location.hash.replace('#','')).toLowerCase();
     const preset={wishes:'bakasha',bakasha:'bakasha',refua:'refua'}[want];

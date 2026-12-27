@@ -61,6 +61,109 @@ const SENDER_LABEL = {
   name: "שם המבקש", email: "כתובת הדוא\"ל", phone: "הטלפון", note: "ההערה",
 };
 
+/* ---- deathDateProblem: begin (עותק זהה ב-neshama.html; tests/test_neshama_future_death_date.py) ---- */
+// תאריך פטירה שלא ייתכן, בפורמט שנשלח לשרת (date + year): "future" כשהוא
+// אחרי היום בישראל, "old" כשהשנה לפני 1900, ו-null כשתקין או כשאי אפשר לדעת
+// (אין שנה, טקסט לא מזוהה, דפדפן בלי לוח עברי). היום העברי מתחלף בשקיעה:
+// אחרי שעת השקיעה המוקדמת בחודש, „מחר" העברי מותר - מי שנפטר הערב.
+function deathDateProblem(date, year, now) {
+  var S = String(date || "").replace(/[״"׳']/g, "").replace(/\s+/g, " ").trim();
+  var Y = String(year || "").replace(/[״"׳'\s]/g, "");
+  now = now || new Date();
+  var GV = { "א": 1, "ב": 2, "ג": 3, "ד": 4, "ה": 5, "ו": 6, "ז": 7, "ח": 8, "ט": 9, "י": 10,
+    "כ": 20, "ך": 20, "ל": 30, "מ": 40, "ם": 40, "נ": 50, "ן": 50, "ס": 60, "ע": 70, "פ": 80,
+    "ף": 80, "צ": 90, "ץ": 90, "ק": 100, "ר": 200, "ש": 300, "ת": 400 };
+  var MO = { "תשרי": 1, "חשוון": 2, "חשון": 2, "מרחשוון": 2, "מרחשון": 2, "כסלו": 3, "כסליו": 3,
+    "טבת": 4, "שבט": 5, "אדר": 6, "ניסן": 8, "אייר": 9, "איר": 9, "סיון": 10, "סיוון": 10,
+    "תמוז": 11, "אב": 12, "מנחם": 12, "אלול": 13 };
+  var IM = { "Tishri": 1, "Tishrei": 1, "Heshvan": 2, "Cheshvan": 2, "Kislev": 3, "Tevet": 4,
+    "Shevat": 5, "Adar": 6, "Adar I": 6.1, "Adar II": 6.2, "Nisan": 8, "Iyar": 9, "Sivan": 10,
+    "Tamuz": 11, "Tammuz": 11, "Av": 12, "Elul": 13 };
+  // השקיעה המוקדמת בכל חודש בירושלים, בדקות משעת חצות לפי השעון בישראל, פחות מרווח.
+  var SUNSET = [990, 1015, 1035, 1125, 1145, 1165, 1160, 1125, 1080, 995, 980, 980];
+  function gem(t) {
+    var n = 0, i, v;
+    if (!t) return 0;
+    for (i = 0; i < t.length; i++) { v = GV[t.charAt(i)]; if (!v) return 0; n += v; }
+    return n;
+  }
+  function hy(t) {
+    if (t.length > 2 && t.charAt(0) === "ה" && t.charAt(1) === "ת") t = t.slice(1);
+    var n = gem(t);
+    return n ? (n < 1000 ? 5000 + n : n) : 0;
+  }
+  function parts(fmt, at) {
+    var o = {};
+    new Intl.DateTimeFormat(fmt, at.opt).formatToParts(at.d).forEach(function (x) { o[x.type] = x.value; });
+    return o;
+  }
+  function cmp(a, b) {
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+    return 0;
+  }
+  var TZ = "Asia/Jerusalem", c;
+  try {
+    c = parts("en-GB", { d: now, opt: { timeZone: TZ, year: "numeric", month: "numeric",
+      day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" } });
+  } catch (e) { return null; }
+  var cy = parseInt(c.year, 10), cm = parseInt(c.month, 10), cd = parseInt(c.day, 10);
+  var mins = parseInt(c.hour, 10) * 60 + parseInt(c.minute, 10);
+  if (!cy || !cm || !cd) return null;
+
+  var civ = S.match(/^(\d{1,2}) ?[.\/] ?(\d{1,2})(?: ?[.\/] ?(\d{2,4}))?$/);
+  var civY = /^\d{4}$/.test(Y) ? parseInt(Y, 10) : 0;
+  if (civ) {
+    var y = civ[3] ? parseInt(civ[3], 10) : civY;
+    if (!y) return null;
+    if (y < 100) y += 2000;
+    if (y < 1900) return "old";
+    return cmp([y, parseInt(civ[2], 10), parseInt(civ[1], 10)], [cy, cm, cd]) > 0 ? "future" : null;
+  }
+
+  var toks = S.split(" "), i, mo = 0, mi = -1, day = 0, yr = 0, t;
+  for (i = 0; i < toks.length; i++) {
+    t = toks[i];
+    if (MO[t] === undefined && t.charAt(0) === "ב" && MO[t.slice(1)] !== undefined) t = t.slice(1);
+    if (MO[t] !== undefined) {
+      mo = MO[t]; mi = i;
+      if (t === "מנחם" && toks[i + 1] === "אב") mi = i + 1;
+      if (t === "אדר" && toks[i + 1] === "א") { mo = 6.1; mi = i + 1; }
+      if (t === "אדר" && toks[i + 1] === "ב") { mo = 6.2; mi = i + 1; }
+      break;
+    }
+  }
+  for (i = 0; i < toks.length; i++) {
+    if (i === mi || (mi > 0 && i === mi - 1 && toks[i] === "מנחם")) continue;
+    t = toks[i];
+    if (MO[t] !== undefined) continue;
+    if (/^\d{1,2}$/.test(t) && !day) { day = parseInt(t, 10); continue; }
+    if (t.charAt(0) === "ת" || (t.charAt(0) === "ה" && t.charAt(1) === "ת")) { if (!yr) yr = hy(t); continue; }
+    if (!day && gem(t) >= 1 && gem(t) <= 30) day = gem(t);
+  }
+  if (Y && /^[א-ת]+$/.test(Y)) yr = hy(Y) || yr;
+  if (!yr) {
+    if (!civY) return null;
+    if (civY < 1900) return "old";
+    return civY > cy ? "future" : null;
+  }
+  if (yr < 5660) return "old";
+  var th, tm;
+  try {
+    var hopt = { timeZone: TZ, day: "numeric", month: "long", year: "numeric" };
+    th = parts("en-u-ca-hebrew", { d: now, opt: hopt });
+    tm = parts("en-u-ca-hebrew", { d: new Date(now.getTime() + 864e5), opt: hopt });
+  } catch (e) { return null; }
+  var today = [parseInt(th.relatedYear || th.year, 10), IM[th.month], parseInt(th.day, 10)];
+  var tmrw = [parseInt(tm.relatedYear || tm.year, 10), IM[tm.month], parseInt(tm.day, 10)];
+  if (!today[0] || !today[1] || !tmrw[1]) return null;
+  if (!mo || !day) return yr > today[0] ? "future" : null;
+  var k = [yr, mo, day];
+  if (cmp(k, tmrw) > 0) return "future";
+  if (cmp(k, tmrw) === 0 && mins < SUNSET[cm - 1]) return "future";
+  return null;
+}
+/* ---- deathDateProblem: end ---- */
+
 function cors(origin) {
   const allow = ALLOWED.includes(origin) ? origin : ALLOWED[0];
   return {
@@ -817,6 +920,19 @@ export default {
             { status: 400, headers }
           );
       }
+    }
+
+    // תאריך פטירה שלא ייתכן נדחה גם כאן, לא רק בדפדפן (יעקב, 27.12.2026).
+    // לפני כל כתיבה ולפני כל מייל: דחייה כאן אינה משאירה עקבות.
+    for (const n of niftarim) {
+      const bad = deathDateProblem(n.date, n.year);
+      if (bad)
+        return new Response(
+          bad === "future"
+            ? `תאריך הפטירה של „${n.name.slice(0, 40)}" עוד לא הגיע. בדקו את היום, החודש והשנה.`
+            : `שנת הפטירה של „${n.name.slice(0, 40)}" מוקדמת משנת 1900. בדקו את השנה.`,
+          { status: 400, headers }
+        );
     }
 
     // רשימה ריקה **בתיקון** היא בקשת הסרה מפורשת, לא טופס פגום. אדם
